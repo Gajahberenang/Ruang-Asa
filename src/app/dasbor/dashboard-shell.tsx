@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import AccessibilityControls from "@/app/accessibility-controls";
 import AccountMenu from "@/app/account-menu";
+import ThemeToggle from "@/app/theme-toggle";
 import { useAuth } from "@/app/auth-provider";
 import { PROGRESS_EVENT, readProgressState, writeProgressState, type ProgressState } from "@/lib/progress-state";
 import { scholarships, type Scholarship } from "@/lib/scholarships";
@@ -184,7 +185,7 @@ export default function DashboardShell() {
             <button type="button" className={tab === "all" ? "active" : ""} aria-pressed={tab === "all"} onClick={() => setTab("all")}>Semua Peluang</button>
             <button type="button" className={tab === "mine" ? "active" : ""} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>Punyaku</button>
           </div>
-          <div className="dashboard-tools"><AccessibilityControls /><AccountMenu /></div>
+          <div className="dashboard-tools"><ThemeToggle /><AccessibilityControls /><AccountMenu /></div>
         </header>
 
         <div className="dashboard-grid">
