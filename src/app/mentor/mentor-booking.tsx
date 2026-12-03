@@ -279,7 +279,9 @@ export function MentorBookingsForMe() {
       void supabase
         .from("mentor_bookings")
         .select("id,mentor_id,slot,user_id,nama,created_at")
-        .then(({ data, error }) => {
+        .then((response: { data: unknown; error: unknown }) => {
+          const data = response.data as MentorSession[] | null;
+          const error = response.error;
           if (!active) return;
           if (error) {
             showToast("Tidak bisa terhubung. Datamu aman di HP ini.");

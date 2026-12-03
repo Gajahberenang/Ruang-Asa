@@ -60,11 +60,12 @@ export default function AccessibilityControls() {
       <button
         className="accessibility-trigger"
         type="button"
+        aria-label="Aksesibilitas: ukuran huruf dan kontras"
         aria-expanded={open}
         aria-controls="accessibility-options"
         onClick={() => setOpen((value) => !value)}
       >
-        Aksesibilitas
+        A+
       </button>
       {open && (
         <div className="accessibility-options" id="accessibility-options">
