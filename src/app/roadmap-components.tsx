@@ -17,6 +17,7 @@ import {
   type ProgressState,
 } from "@/lib/progress-state";
 import type { Scholarship } from "@/lib/scholarships";
+import { useLanguage } from "@/app/language-provider";
 
 function todayISO(): string {
   const now = new Date();
@@ -25,6 +26,37 @@ function todayISO(): string {
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
+}
+
+function statusLabel(status: RoadmapStep["status"], english: boolean): string {
+  if (!english) return status;
+  return {
+    selesai: "completed",
+    "hari ini": "today",
+    terlambat: "overdue",
+    terjadwal: "scheduled",
+  }[status];
+}
+
+function stepLabel(name: string, english: boolean): string {
+  if (!english) return name;
+  const translations: Record<string, string> = {
+    "Cek ulang dan kirim pendaftaran": "Review and submit application",
+    "Cek ulang semua berkas dan kirim pendaftaran": "Review all documents and submit application",
+    "Minta masukan mentor untuk esai": "Ask a mentor to review your essay",
+    "Minta surat rekomendasi": "Request a recommendation letter",
+  };
+  return translations[name] ?? name;
+}
+
+function stepTip(tip: string, english: boolean): string {
+  if (!english) return tip;
+  const translations: Record<string, string> = {
+    "Cocokkan semua berkas dengan panduan resmi, lalu simpan bukti pengiriman.": "Check every document against the official guide, then save proof of submission.",
+    "Kirim draf dan pertanyaan spesifik agar masukan mentor lebih mudah ditindaklanjuti.": "Share a draft and specific questions so you can act on your mentor's feedback.",
+    "Sertakan panduan beasiswa, tenggat, dan ringkasan tujuan kepada pemberi rekomendasi.": "Share the scholarship guide, deadline, and a summary of your goals with your recommender.",
+  };
+  return translations[tip] ?? tip;
 }
 
 function useToday(): string {
@@ -37,6 +69,7 @@ function useToday(): string {
 }
 
 function useRoadmapState() {
+  const { text } = useLanguage();
   const [state, setState] = useState<ProgressState>(EMPTY_PROGRESS);
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState("");
@@ -46,7 +79,7 @@ function useRoadmapState() {
       try {
         setState(readProgressState());
       } catch {
-        setToast("Data tersimpan tidak dapat dibaca. Data tidak diubah.");
+        setToast(text("Data tersimpan tidak dapat dibaca. Data tidak diubah.", "Saved data could not be read and was not changed."));
       } finally {
         setReady(true);
       }
@@ -58,7 +91,7 @@ function useRoadmapState() {
       window.removeEventListener(PROGRESS_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
-  }, []);
+  }, [text]);
 
   useEffect(() => {
     if (!toast) return;
@@ -69,19 +102,19 @@ function useRoadmapState() {
   const save = useCallback((next: ProgressState) => {
     try {
       setState(writeProgressState(next));
-      setToast("Perubahan tersimpan.");
+      setToast(text("Perubahan tersimpan.", "Changes saved."));
     } catch {
       setState(next);
-      setToast("Perubahan belum tersimpan. Periksa ruang penyimpanan browser.");
+      setToast(text("Perubahan belum tersimpan. Periksa ruang penyimpanan browser.", "Changes were not saved. Check your browser storage."));
     }
-  }, []);
+  }, [text]);
 
   return { state, ready, toast, save };
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, language: "id" | "en"): string {
   if (!isValidISODate(iso)) return "Tanggal belum diatur";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(language === "en" ? "en-US" : "id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -119,6 +152,8 @@ function Toast({ message }: { message: string }) {
 }
 
 export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
+  const { language, text } = useLanguage();
+  const english = language === "en";
   const { state, ready, toast, save } = useRoadmapState();
   const [dateError, setDateError] = useState("");
   const today = useToday();
@@ -154,7 +189,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
 
   function createPlan() {
     if (!isValidISODate(deadline)) {
-      setDateError("Pilih tenggat yang valid.");
+      setDateError(text("Pilih tenggat yang valid.", "Choose a valid deadline."));
       return;
     }
     if (!today) return;
@@ -171,7 +206,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
   function changeDeadline(value: string) {
     setDateError(
       !value || !isValidISODate(value)
-        ? "Tenggat kosong atau tidak valid. Pilih tanggal yang benar."
+        ? text("Tenggat kosong atau tidak valid. Pilih tanggal yang benar.", "Deadline is empty or invalid. Choose a valid date.")
         : "",
     );
     save({
@@ -199,17 +234,17 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
     <section className="roadmap-section" id={`peta-${scholarship.id}`} aria-labelledby={`roadmap-title-${scholarship.id}`}>
       <div className="roadmap-heading">
         <div>
-          <p className="eyebrow">Persiapan / Peta jalan</p>
-          <h2 id={`roadmap-title-${scholarship.id}`}>Rencanakan dari tenggat</h2>
+          <p className="eyebrow">{text("Persiapan / Peta jalan", "Preparation / Roadmap")}</p>
+          <h2 id={`roadmap-title-${scholarship.id}`}>{text("Rencanakan dari tenggat", "Plan around your deadline")}</h2>
         </div>
         <a className="roadmap-action" href="#roadmap-controls">
-          Buat peta jalan
+          {text("Buat peta jalan", "Create roadmap")}
         </a>
       </div>
 
       <div className="roadmap-checklist">
-        <h3>Berkas persiapan</h3>
-        <p>Centang berkas yang sudah siap. Status ini dipakai di checklist dan peta jalan.</p>
+        <h3>{text("Berkas persiapan", "Application documents")}</h3>
+        <p>{text("Centang berkas yang sudah siap. Status ini dipakai di checklist dan peta jalan.", "Check off documents as you prepare them. This status is used in your checklist and roadmap.")}</p>
         <ul>
           {scholarship.docs.map((doc) => (
             <li key={doc.n}>
@@ -230,7 +265,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
 
       <div className="roadmap-controls" id="roadmap-controls">
         <div className="roadmap-control">
-          <label htmlFor={`deadline-${scholarship.id}`}>Tenggat pendaftaran</label>
+          <label htmlFor={`deadline-${scholarship.id}`}>{text("Tenggat pendaftaran", "Application deadline")}</label>
           <input
             id={`deadline-${scholarship.id}`}
             type="date"
@@ -239,7 +274,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
             aria-describedby={`deadline-note-${scholarship.id} deadline-error-${scholarship.id}`}
           />
           <small id={`deadline-note-${scholarship.id}`}>
-            Tenggat perkiraan. Cek situs resmi dan ubah kalau berbeda.
+            {text("Tenggat perkiraan. Cek situs resmi dan ubah kalau berbeda.", "This is an estimated deadline. Check the official site and update it if needed.")}
           </small>
           <small className="roadmap-error" id={`deadline-error-${scholarship.id}`} role="alert">
             {dateError}
@@ -247,7 +282,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
         </div>
         <div className="roadmap-control">
           <label htmlFor={`hours-${scholarship.id}`}>
-            Berapa jam per minggu kamu bisa mengerjakan ini?
+            {text("Berapa jam per minggu kamu bisa mengerjakan ini?", "How many hours per week can you work on this?")}
           </label>
           <select
             id={`hours-${scholarship.id}`}
@@ -256,77 +291,79 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
           >
             {[2, 5, 10].map((value) => (
               <option key={value} value={value}>
-                {value} jam per minggu
+                {english ? `${value} hours per week` : `${value} jam per minggu`}
               </option>
             ))}
           </select>
         </div>
         <p className="roadmap-workload">
-          Perkiraan fokus: {totalEstimatedHours} jam, sekitar {estimatedWeeks} minggu pada pilihanmu
-          (asumsi 2 jam fokus per berkas; waktu proses instansi tetap mengikuti perkiraan dokumen).
+          {english
+            ? `Estimated effort: ${totalEstimatedHours} hours, about ${estimatedWeeks} weeks at your selected pace (assuming 2 focused hours per document; institution processing times are separate).`
+            : `Perkiraan fokus: ${totalEstimatedHours} jam, sekitar ${estimatedWeeks} minggu pada pilihanmu (asumsi 2 jam fokus per berkas; waktu proses instansi tetap mengikuti perkiraan dokumen).`}
         </p>
         <button className="roadmap-action" type="button" onClick={createPlan} disabled={!ready}>
-          {planActive ? "Perbarui peta jalan" : "Susun peta jalan"}
+          {planActive ? text("Perbarui peta jalan", "Update roadmap") : text("Susun peta jalan", "Build roadmap")}
         </button>
       </div>
 
       {planActive && !today ? (
-        <p role="status">Memuat peta jalan…</p>
+        <p role="status">{text("Memuat peta jalan…", "Loading roadmap…")}</p>
       ) : planActive && daysLeft !== null && daysLeft <= 0 ? (
         <div className="roadmap-expired" role="status">
-          <h3>Tenggat ini sudah lewat. Coba lihat peluang lain yang masih terbuka</h3>
+          <h3>{text("Tenggat ini sudah lewat. Coba lihat peluang lain yang masih terbuka", "This deadline has passed. Explore other open opportunities.")}</h3>
           <Link className="roadmap-action" href="/">
-            Kembali ke beranda
+            {text("Kembali ke beranda", "Back to Home")}
           </Link>
         </div>
       ) : planActive && daysLeft === null ? (
-        <p className="roadmap-error" role="alert">Tenggat kosong atau tidak valid. Pilih tanggal yang benar.</p>
+        <p className="roadmap-error" role="alert">{text("Tenggat kosong atau tidak valid. Pilih tanggal yang benar.", "Deadline is empty or invalid. Choose a valid date.")}</p>
       ) : planActive ? (
         <div className="roadmap-results">
           <div className="roadmap-summary">
             <strong>
-              {daysLeft === 0 ? "Tenggat hari ini" : `${daysLeft} hari lagi sampai tenggat`}
+              {daysLeft === 0 ? text("Tenggat hari ini", "Deadline is today") : english ? `${daysLeft} days until deadline` : `${daysLeft} hari lagi sampai tenggat`}
             </strong>
             <div className="roadmap-progress">
               <div
                 className="roadmap-progress-bar"
                 role="progressbar"
-                aria-label="Kesiapan berkas"
+                aria-label={text("Kesiapan berkas", "Document readiness")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progressFor(scholarship, checks)}
               >
                 <span style={{ width: `${progressFor(scholarship, checks)}%` }} />
               </div>
-              <span>{progressFor(scholarship, checks)}% siap</span>
+              <span>{progressFor(scholarship, checks)}% {text("siap", "ready")}</span>
             </div>
             <p>
-              Langkah berikutnya: <b>{nextStep?.name ?? "Cek ulang dan kirim pendaftaran"}</b>
+              {text("Langkah berikutnya:", "Next step:")} <b>{nextStep ? stepLabel(nextStep.name, english) : text("Cek ulang dan kirim pendaftaran", "Review and submit application")}</b>
             </p>
           </div>
 
           {allDocumentsDone && (
             <p className="roadmap-congrats" role="status">
-              Hebat, semua berkas sudah dicentang. Tinggal cek ulang dan kirim.
+              {text("Hebat, semua berkas sudah dicentang. Tinggal cek ulang dan kirim.", "Great work—every document is ready. Review and submit your application.")}
             </p>
           )}
 
           {tightSteps.length > 0 && (
             <div className="roadmap-warning" role="status">
-              <h3>Waktunya mepet</h3>
+              <h3>{text("Waktunya mepet", "The deadline is tight")}</h3>
               <p>
-                Berkas berisiko: {Array.from(new Set(tightSteps.map((step) => step.name))).join(", ")}.
-                Jadwal dipadatkan mulai hari ini. Pertimbangkan meminta bantuan mentor untuk meninjau
-                berkas penting.
+                {text("Berkas berisiko: ", "At-risk documents: ")}{Array.from(new Set(tightSteps.map((step) => stepLabel(step.name, english)))).join(", ")}.
+                {" "}{text("Jadwal dipadatkan mulai hari ini. Pertimbangkan meminta bantuan mentor untuk meninjau berkas penting.", "The schedule is compressed starting today. Consider asking a mentor to review important documents.")}
               </p>
             </div>
           )}
 
-          <ol className="roadmap-timeline" aria-label="Jadwal persiapan beasiswa">
+          <ol className="roadmap-timeline" aria-label={text("Jadwal persiapan beasiswa", "Scholarship preparation schedule")}>
             {steps.map((step, index) => {
               const previous = steps[index - 1];
               const showWeek = !previous || previous.week !== step.week;
-              const weekLabel = weekLabels[step.week - 1] ?? `Minggu ${step.week}`;
+              const weekLabel = english
+                ? (step.week === 1 ? "This week" : step.week === 2 ? "Next week" : `Week ${step.week}`)
+                : weekLabels[step.week - 1] ?? `Minggu ${step.week}`;
               return (
                 <li
                   className={`roadmap-step status-${step.status.replace(" ", "-")}`}
@@ -336,16 +373,16 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
                   {showWeek && <h3 className="roadmap-week">{weekLabel}</h3>}
                   <article className="roadmap-step-card">
                     <div className="roadmap-step-top">
-                      <h4>{step.name}</h4>
+                      <h4>{stepLabel(step.name, english)}</h4>
                       <span className={`roadmap-badge badge-${step.status.replace(" ", "-")}`}>
-                        {step.status}
+                        {statusLabel(step.status, english)}
                       </span>
                     </div>
                     <p className="roadmap-dates">
-                      Mulai {formatDate(step.startISO)} · Target selesai {formatDate(step.targetISO)}
+                      {text("Mulai", "Start")} {formatDate(step.startISO, language)} · {text("Target selesai", "Target completion")} {formatDate(step.targetISO, language)}
                     </p>
-                    <p>{step.tip}</p>
-                    {step.compressed && <p className="roadmap-compressed">Jadwal dimampatkan</p>}
+                    <p>{stepTip(step.tip, english)}</p>
+                    {step.compressed && <p className="roadmap-compressed">{text("Jadwal dimampatkan", "Schedule compressed")}</p>}
                     <div className="roadmap-step-actions">
                       <label className="roadmap-complete">
                         <input
@@ -354,10 +391,10 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
                           onChange={(event) => persistCheck(step.checkKey, event.target.checked)}
                           disabled={!ready}
                         />
-                        Sudah selesai
+                        {text("Sudah selesai", "Completed")}
                       </label>
                       <a href={calendarUrl(step)} target="_blank" rel="noopener">
-                        Tambah ke kalender
+                        {text("Tambah ke kalender", "Add to calendar")}
                       </a>
                     </div>
                   </article>
@@ -368,7 +405,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
         </div>
       ) : (
         <p className="roadmap-hint">
-          Atur tenggat dan waktu luangmu, lalu susun jadwal agar berkas siap sebelum hari kirim.
+          {text("Atur tenggat dan waktu luangmu, lalu susun jadwal agar berkas siap sebelum hari kirim.", "Set your deadline and available time, then build a schedule to prepare documents before you submit.")}
         </p>
       )}
       <Toast message={toast} />
@@ -377,6 +414,7 @@ export function RoadmapPlanner({ scholarship }: { scholarship: Scholarship }) {
 }
 
 export function RoadmapTasks({ scholarships }: { scholarships: Scholarship[] }) {
+  const { language, text } = useLanguage();
   const { state, ready } = useRoadmapState();
   const today = useToday();
   const tasks = useMemo(() => {
@@ -404,34 +442,34 @@ export function RoadmapTasks({ scholarships }: { scholarships: Scholarship[] }) 
 
   return (
     <section className="roadmap-dashboard-card" aria-labelledby="today-tasks-title">
-      <p className="eyebrow">Pengingat / Hari ini</p>
-      <h2 id="today-tasks-title">Tugas hari ini</h2>
+      <p className="eyebrow">{text("Pengingat / Hari ini", "Reminders / Today")}</p>
+      <h2 id="today-tasks-title">{text("Tugas hari ini", "Today's tasks")}</h2>
       {!ready ? (
-        <p role="status">Memuat peta jalan…</p>
+        <p role="status">{text("Memuat peta jalan…", "Loading roadmap…")}</p>
       ) : tasks.due.length ? (
         <ul>
           {tasks.due.map(({ scholarship, step }) => (
             <li key={`${scholarship.id}-${step.id}`}>
               <Link href={`/beasiswa/${scholarship.id}#peta-${scholarship.id}`}>
                 <strong>{step.name}</strong>
-                <span>{scholarship.title} · {step.status}</span>
+                <span>{scholarship.title} · {statusLabel(step.status, language === "en")}</span>
               </Link>
             </li>
           ))}
         </ul>
       ) : (
         <>
-          <p>Tidak ada tugas hari ini.</p>
+          <p>{text("Tidak ada tugas hari ini.", "No tasks for today.")}</p>
           {tasks.next ? (
             <p>
-              Langkah terdekat:{" "}
+              {text("Langkah terdekat:", "Next step:")}{" "}
               <Link href={`/beasiswa/${tasks.next.scholarship.id}#peta-${tasks.next.scholarship.id}`}>
-                {tasks.next.step.name} — {tasks.next.scholarship.title}
+                {stepLabel(tasks.next.step.name, language === "en")} — {tasks.next.scholarship.title}
               </Link>
-              {" "}({formatDate(tasks.next.step.startISO)}).
+              {" "}({formatDate(tasks.next.step.startISO, language)}).
             </p>
           ) : (
-            <p>Buat peta jalan dari halaman overview beasiswa yang kamu pilih.</p>
+            <p>{text("Buat peta jalan dari halaman overview beasiswa yang kamu pilih.", "Create a roadmap from the overview of a scholarship you choose.")}</p>
           )}
         </>
       )}
@@ -440,6 +478,7 @@ export function RoadmapTasks({ scholarships }: { scholarships: Scholarship[] }) 
 }
 
 export function RoadmapDashboard({ scholarships }: { scholarships: Scholarship[] }) {
+  const { language, text } = useLanguage();
   const { state, ready, toast, save } = useRoadmapState();
   const today = useToday();
   const plans = scholarships.filter((scholarship) => state.plans[scholarship.id]);
@@ -452,10 +491,10 @@ export function RoadmapDashboard({ scholarships }: { scholarships: Scholarship[]
 
   return (
     <section className="roadmap-dashboard-card roadmap-active" aria-labelledby="active-roadmaps-title">
-      <p className="eyebrow">Dasbor / Persiapan</p>
-      <h2 id="active-roadmaps-title">Peta jalan aktif</h2>
+      <p className="eyebrow">{text("Dasbor / Persiapan", "Dashboard / Preparation")}</p>
+      <h2 id="active-roadmaps-title">{text("Peta jalan aktif", "Active roadmaps")}</h2>
       {!ready ? (
-        <p role="status">Memuat peta jalan…</p>
+        <p role="status">{text("Memuat peta jalan…", "Loading roadmap…")}</p>
       ) : plans.length ? (
         <ul>
           {plans.map((scholarship) => {
@@ -469,7 +508,9 @@ export function RoadmapDashboard({ scholarships }: { scholarships: Scholarship[]
                     <strong>{scholarship.title}</strong>
                   </Link>
                   <span>
-                    {Math.max(0, daysUntil(settings.dl, today) ?? 0)} hari lagi · {progress}% siap
+                    {language === "en"
+                      ? `${Math.max(0, daysUntil(settings.dl, today) ?? 0)} days left · ${progress}% ready`
+                      : `${Math.max(0, daysUntil(settings.dl, today) ?? 0)} hari lagi · ${progress}% siap`}
                   </span>
                   <div className="roadmap-progress">
                     <div className="roadmap-progress-bar" role="presentation">
@@ -478,14 +519,14 @@ export function RoadmapDashboard({ scholarships }: { scholarships: Scholarship[]
                   </div>
                 </div>
                 <button type="button" onClick={() => deletePlan(scholarship.id)}>
-                  Hapus peta jalan
+                  {text("Hapus peta jalan", "Delete roadmap")}
                 </button>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p>Belum ada peta jalan. Pilih beasiswa dan buat jadwal dari halaman overview.</p>
+        <p>{text("Belum ada peta jalan. Pilih beasiswa dan buat jadwal dari halaman overview.", "No roadmaps yet. Choose a scholarship and create a schedule from its overview page.")}</p>
       )}
       <Toast message={toast} />
     </section>

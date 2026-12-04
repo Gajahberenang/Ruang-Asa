@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import AccessibilityControls from "@/app/accessibility-controls";
 import AccountMenu from "@/app/account-menu";
 import ThemeToggle from "@/app/theme-toggle";
 import { useAuth } from "@/app/auth-provider";
 import { PROGRESS_EVENT, readProgressState, writeProgressState, type ProgressState } from "@/lib/progress-state";
 import { scholarships, type Scholarship } from "@/lib/scholarships";
 import { mentorSlots } from "@/lib/mentor-slots";
+import { useLanguage } from "@/app/language-provider";
 
-type IconName = "home" | "mentor" | "book" | "road" | "grid" | "plus" | "search" | "chat" | "arrow" | "file" | "clock" | "calendar" | "bookmark";
+type IconName = "home" | "mentor" | "book" | "road" | "grid" | "settings" | "plus" | "search" | "chat" | "arrow" | "file" | "clock" | "calendar" | "bookmark";
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -19,6 +19,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     book: <><path d="M4 19a3 3 0 0 1 3-3h13V4H7a3 3 0 0 0-3 3z"/><path d="M4 7v12"/></>,
     road: <><path d="M8 3 5 21M16 3l3 18M12 6v3M12 14v4"/></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 2.4-2.4 1.4-1.2-1.2a8 8 0 0 1-2 .8L15 21h-3l-.3-2.5a8 8 0 0 1-2-.8l-1.9 1.3-2.1-1.5 1-2.2a8 8 0 0 1-.7-2L3.5 13v-2l2.5-.3a8 8 0 0 1 .8-2L5.5 6.8 7 4.7l2.2 1a8 8 0 0 1 2-.7L11.5 2h2l.3 2.5a8 8 0 0 1 2 .8l2.1-1.3 2 1.5-1 2.2a8 8 0 0 1 .7 2l2.5.3v2l-2.5.3a8 8 0 0 1-.8 2Z"/></>,
     plus: <><path d="M12 5v14M5 12h14"/></>,
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     chat: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></>,
@@ -31,11 +32,11 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-function greeting(hour: number) {
-  if (hour < 11) return "Selamat pagi";
-  if (hour < 15) return "Selamat siang";
-  if (hour < 18) return "Selamat sore";
-  return "Selamat malam";
+function greeting(hour: number, english: boolean) {
+  if (hour < 11) return english ? "Good morning" : "Selamat pagi";
+  if (hour < 15) return english ? "Good afternoon" : "Selamat siang";
+  if (hour < 18) return english ? "Good afternoon" : "Selamat sore";
+  return english ? "Good evening" : "Selamat malam";
 }
 
 function progressFor(item: Scholarship, state: ProgressState) {
@@ -56,6 +57,8 @@ function initials(name: string) {
 }
 
 export default function DashboardShell() {
+  const { language, text } = useLanguage();
+  const english = language === "en";
   const { profile, toast: authToast } = useAuth();
   const [state, setState] = useState<ProgressState>({
     kw: "", chips: [], checks: {}, plans: {}, filter: {},
@@ -150,42 +153,43 @@ export default function DashboardShell() {
   }
 
   function categoryFor(item: Scholarship) {
-    if (item.fields.some((field) => /Teknik|Sains|Teknologi/i.test(field))) return "Teknologi";
-    if (item.fields.some((field) => /Ekonomi|Bisnis/i.test(field))) return "Ekonomi";
-    if (item.fields.some((field) => /Pendidikan/i.test(field))) return "Pendidikan";
-    return "Umum";
+    if (item.fields.some((field) => /Teknik|Sains|Teknologi/i.test(field))) return text("Teknologi", "Technology");
+    if (item.fields.some((field) => /Ekonomi|Bisnis/i.test(field))) return text("Ekonomi", "Economics");
+    if (item.fields.some((field) => /Pendidikan/i.test(field))) return text("Pendidikan", "Education");
+    return text("Umum", "General");
   }
 
   return (
     <main className="dashboard-shell">
-      <aside className="rail" aria-label="Navigasi utama">
-        <Link className="rail-logo" href="/" aria-label="Ruang Asa, beranda">{"//"}</Link>
+      <aside className="rail" aria-label={text("Navigasi utama", "Main navigation")}>
+        <Link className="rail-logo" href="/" aria-label={text("Ruang Asa, beranda", "Ruang Asa, home")}>{"//"}</Link>
         <nav className="rail-nav">
-          <Link className="rail-button" href="/" aria-label="Beranda" title="Beranda"><Icon name="home" /></Link>
-          <Link className="rail-button" href="/mentor" aria-label="Mentor" title="Mentor"><Icon name="mentor" /></Link>
-          <Link className="rail-button" href="/kamus" aria-label="Kamus" title="Kamus"><Icon name="book" /></Link>
-          <Link className="rail-button" href="/beasiswa/kip-kuliah#peta-kip-kuliah" aria-label="Peta Jalan" title="Peta Jalan"><Icon name="road" /></Link>
-          <Link className="rail-button active" href="/dasbor" aria-label="Dasbor" aria-current="page" title="Dasbor"><Icon name="grid" /></Link>
+          <Link className="rail-button" href="/" aria-label={text("Beranda", "Home")} title={text("Beranda", "Home")}><Icon name="home" /></Link>
+          <Link className="rail-button" href="/mentor" aria-label={text("Mentor", "Mentor")} title={text("Mentor", "Mentor")}><Icon name="mentor" /></Link>
+          <Link className="rail-button" href="/kamus" aria-label={text("Kamus", "Glossary")} title={text("Kamus", "Glossary")}><Icon name="book" /></Link>
+          <Link className="rail-button" href="/beasiswa/kip-kuliah#peta-kip-kuliah" aria-label={text("Peta Jalan", "Roadmap")} title={text("Peta Jalan", "Roadmap")}><Icon name="road" /></Link>
+          <Link className="rail-button active" href="/dasbor" aria-label={text("Dasbor", "Dashboard")} aria-current="page" title={text("Dasbor", "Dashboard")}><Icon name="grid" /></Link>
+          <Link className="rail-button" href="/pengaturan" aria-label={text("Pengaturan", "Settings")} title={text("Pengaturan", "Settings")}><Icon name="settings" /></Link>
         </nav>
-        <Link className="rail-add" href="/" aria-label="Tambah peluang" title="Tambah peluang"><Icon name="plus" /></Link>
+        <Link className="rail-add" href="/" aria-label={text("Tambah peluang", "Find scholarships")} title={text("Tambah peluang", "Find scholarships")}><Icon name="plus" /></Link>
       </aside>
 
       <section className="dashboard-content">
         <header className="dashboard-topline">
           <div className="greeting">
-            <strong>{greeting(hour)}, <b>{name || "teman"}</b></strong>
-            <span>Siapkan langkah terdekatmu</span>
+            <strong>{greeting(hour, english)}, <b>{name || text("teman", "friend")}</b></strong>
+            <span>{text("Siapkan langkah terdekatmu", "Prepare your next step")}</span>
           </div>
           <label className="dashboard-search">
             <Icon name="search" size={18} />
-            <span className="sr-only">Cari peluang</span>
-            <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Cari peluang beasiswa..." />
+            <span className="sr-only">{text("Cari peluang", "Search opportunities")}</span>
+            <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder={text("Cari peluang beasiswa...", "Search scholarships...")} />
           </label>
-          <div className="dashboard-tabs" aria-label="Filter peluang">
-            <button type="button" className={tab === "all" ? "active" : ""} aria-pressed={tab === "all"} onClick={() => setTab("all")}>Semua Peluang</button>
-            <button type="button" className={tab === "mine" ? "active" : ""} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>Punyaku</button>
+          <div className="dashboard-tabs" aria-label={text("Filter peluang", "Filter opportunities")}>
+            <button type="button" className={tab === "all" ? "active" : ""} aria-pressed={tab === "all"} onClick={() => setTab("all")}>{text("Semua Peluang", "All opportunities")}</button>
+            <button type="button" className={tab === "mine" ? "active" : ""} aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>{text("Punyaku", "My opportunities")}</button>
           </div>
-          <div className="dashboard-tools"><ThemeToggle /><AccessibilityControls /><AccountMenu /></div>
+          <div className="dashboard-tools"><ThemeToggle /><AccountMenu /></div>
         </header>
 
         <div className="dashboard-grid">
@@ -193,36 +197,36 @@ export default function DashboardShell() {
             <article className="glass-card featured-card">
               <div className="featured-copy">
                 <div className="featured-badges">
-                  <span className="popular-badge">Populer</span>
+                  <span className="popular-badge">{text("Populer", "Popular")}</span>
                   <span>{categoryFor(banner)}</span>
-                  <span className="match-badge">Cocok {bannerScore}%</span>
+                  <span className="match-badge">{text("Cocok", "Match")} {bannerScore}%</span>
                 </div>
                 <h1>{banner.title}</h1>
                 <p>{banner.description}</p>
                 <div className="featured-registration">
                   <div className="avatar-stack" aria-hidden="true"><span>AS</span><span>RZ</span><span>DN</span></div>
-                  <span>+53 mahasiswa mendaftar</span>
+                  <span>+53 {text("mahasiswa mendaftar", "students applied")}</span>
                 </div>
-                <Link className="featured-detail" href={`/beasiswa/${banner.id}`}>Lihat detail</Link>
+                <Link className="featured-detail" href={`/beasiswa/${banner.id}`}>{text("Lihat detail", "View details")}</Link>
               </div>
               <div className="featured-art" aria-hidden="true"><span>{banner.title.slice(0, 1)}</span></div>
-              <div className="carousel-dots" aria-label="Peluang unggulan"><i /><i className="active" /><i /></div>
+              <div className="carousel-dots" aria-label={text("Peluang unggulan", "Featured opportunities")}><i /><i className="active" /><i /></div>
             </article>
 
             <section className="opportunity-section" aria-labelledby="new-opportunities-title">
               <div className="section-heading">
-                <h2 id="new-opportunities-title">Peluang Baru</h2>
-                <Link href="/">Lihat Semua</Link>
+                <h2 id="new-opportunities-title">{text("Peluang Baru", "New opportunities")}</h2>
+                <Link href="/">{text("Lihat Semua", "View all")}</Link>
               </div>
               <div className="carousel-controls">
-                <button type="button" onClick={() => scrollCarousel(-1)} aria-label="Peluang sebelumnya"><Icon name="arrow" /></button>
-                <button type="button" onClick={() => scrollCarousel(1)} aria-label="Peluang berikutnya"><Icon name="arrow" /></button>
+                <button type="button" onClick={() => scrollCarousel(-1)} aria-label={text("Peluang sebelumnya", "Previous opportunities")}><Icon name="arrow" /></button>
+                <button type="button" onClick={() => scrollCarousel(1)} aria-label={text("Peluang berikutnya", "Next opportunities")}><Icon name="arrow" /></button>
               </div>
-              <div className="opportunity-carousel" ref={carouselRef} tabIndex={0} aria-label="Daftar peluang baru">
+              <div className="opportunity-carousel" ref={carouselRef} tabIndex={0} aria-label={text("Daftar peluang baru", "New opportunities list")}>
                 {(visible.length ? visible : ranked).slice(0, 8).map((item, index) => (
                   <Link className="opportunity-card" href={`/beasiswa/${item.id}`} key={item.id}>
                     <div className={`opportunity-art art-${index % 4}`} aria-hidden="true"><span>{item.title.slice(0, 1)}</span></div>
-                    {index === 0 && <span className="card-bookmark" aria-label="Simpan peluang"><Icon name="bookmark" size={16} /></span>}
+                    {index === 0 && <span className="card-bookmark" aria-label={text("Simpan peluang", "Save opportunity")}><Icon name="bookmark" size={16} /></span>}
                     <div className="opportunity-copy">
                       <span>{categoryFor(item)}</span>
                       <h3>{item.title}</h3>
@@ -233,8 +237,8 @@ export default function DashboardShell() {
             </section>
 
             <section className="deadlines-section" aria-labelledby="deadlines-title">
-              <div className="section-heading"><h2 id="deadlines-title">Tenggat Terakhir</h2></div>
-              {!ready ? <div className="glass-card empty-card" role="status">Memuat tenggat…</div> :
+              <div className="section-heading"><h2 id="deadlines-title">{text("Tenggat Terakhir", "Upcoming deadlines")}</h2></div>
+              {!ready ? <div className="glass-card empty-card" role="status">{text("Memuat tenggat…", "Loading deadlines…")}</div> :
                 deadlineItems.length ? deadlineItems.slice(0, 4).map((item) => {
                   const plan = state.plans[item.id];
                   const dl = plan?.dl || item.dl;
@@ -246,21 +250,21 @@ export default function DashboardShell() {
                       <div className="deadline-icon"><Icon name="calendar" /></div>
                       <div className="deadline-info">
                         <strong>{item.title}</strong>
-                        <span>{categoryFor(item)} · {days} hari lagi</span>
+                        <span>{categoryFor(item)} · {english ? `${days} days left` : `${days} hari lagi`}</span>
                       </div>
                       <div className="deadline-progress">
-                        <span>{done}/{item.docs.length} berkas</span>
+                        <span>{done}/{item.docs.length} {text("berkas", "documents")}</span>
                         <div><i style={{ width: `${progress}%` }} /></div>
                       </div>
-                      <Link className="deadline-action" href={`/beasiswa/${item.id}#peta-${item.id}`}>Lanjutkan</Link>
-                      <button className="deadline-hide" type="button" aria-label={`Sembunyikan ${item.title}`} onClick={() => hideDeadline(item.id)}>×</button>
+                      <Link className="deadline-action" href={`/beasiswa/${item.id}#peta-${item.id}`}>{text("Lanjutkan", "Continue")}</Link>
+                      <button className="deadline-hide" type="button" aria-label={`${text("Sembunyikan", "Hide")} ${item.title}`} onClick={() => hideDeadline(item.id)}>×</button>
                     </article>
                   );
                 }) : (
                   <div className="glass-card empty-card">
                     <div className="empty-icon"><Icon name="road" size={24} /></div>
-                    <div><strong>Belum ada tenggat aktif</strong><p>Mulai dari satu peluang dan buat peta jalanmu.</p></div>
-                    <Link className="deadline-action" href="/">Ke Beranda</Link>
+                    <div><strong>{text("Belum ada tenggat aktif", "No active deadlines")}</strong><p>{text("Mulai dari satu peluang dan buat peta jalanmu.", "Start with an opportunity and create your roadmap.")}</p></div>
+                    <Link className="deadline-action" href="/">{text("Ke Beranda", "Go to Home")}</Link>
                   </div>
                 )}
             </section>
@@ -268,7 +272,7 @@ export default function DashboardShell() {
 
           <aside className="dashboard-side">
             <section className="recommendations" aria-labelledby="recommendation-title">
-              <h2 className="sr-only" id="recommendation-title">Rekomendasi peluang</h2>
+              <h2 className="sr-only" id="recommendation-title">{text("Rekomendasi peluang", "Recommended opportunities")}</h2>
               {recommendations.map((item) => (
                 <Link className="glass-card recommendation-card" href={`/beasiswa/${item.id}`} key={item.id}>
                   <div className="recommendation-icon"><Icon name={categoryFor(item) === "Pendidikan" ? "book" : "bookmark"} /></div>
@@ -279,10 +283,10 @@ export default function DashboardShell() {
             </section>
 
             <section className="glass-card stats-card" aria-labelledby="stats-title">
-              <h2 id="stats-title">Statistikmu</h2>
-              {!planned.length && <p className="stats-empty">Mulai dari satu peluang</p>}
+              <h2 id="stats-title">{text("Statistikmu", "Your statistics")}</h2>
+              {!planned.length && <p className="stats-empty">{text("Mulai dari satu peluang", "Start with one opportunity")}</p>}
               <div className="stats-ring">
-                <svg viewBox="0 0 120 120" role="img" aria-label={`Kesiapan berkas ${readiness} persen`}>
+                <svg viewBox="0 0 120 120" role="img" aria-label={`${text("Kesiapan berkas", "Document readiness")} ${readiness} percent`}>
                   <defs><linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff6a45"/><stop offset=".7" stopColor="#e5384a"/><stop offset="1" stopColor="#7d32aa"/></linearGradient></defs>
                   <circle className="ring-track" cx="60" cy="60" r="48"/>
                   <circle className="ring-value" cx="60" cy="60" r="48" pathLength="100" style={{ "--ring-progress": `${readiness}` } as CSSProperties}/>
@@ -290,31 +294,32 @@ export default function DashboardShell() {
                 <strong>{readiness}%</strong>
               </div>
               <div className="stats-mini">
-                <div><span className="mini-icon red"><Icon name="file" size={16}/></span><strong>{readyDocuments}</strong><small>Berkas siap</small></div>
-                <div><span className="mini-icon white"><Icon name="clock" size={16}/></span><strong>{planned.length}</strong><small>Tenggat aktif</small></div>
-                <div><span className="mini-icon blue"><Icon name="mentor" size={16}/></span><strong>{activeBookings}</strong><small>Sesi mentor</small></div>
+                <div><span className="mini-icon red"><Icon name="file" size={16}/></span><strong>{readyDocuments}</strong><small>{text("Berkas siap", "Ready documents")}</small></div>
+                <div><span className="mini-icon white"><Icon name="clock" size={16}/></span><strong>{planned.length}</strong><small>{text("Tenggat aktif", "Active deadlines")}</small></div>
+                <div><span className="mini-icon blue"><Icon name="mentor" size={16}/></span><strong>{activeBookings}</strong><small>{text("Sesi mentor", "Mentor sessions")}</small></div>
               </div>
             </section>
           </aside>
         </div>
       </section>
 
-      <aside className="mentor-rail" aria-label="Mentor tersedia">
+      <aside className="mentor-rail" aria-label={text("Mentor tersedia", "Available mentors")}>
         {mentorSlots.length ? mentorSlots.map((mentor) => (
           <Link className="mentor-avatar" href={`/mentor?mentor=${encodeURIComponent(mentor.mentorId)}&slot=${encodeURIComponent(mentor.slot)}`} key={mentor.mentorId} aria-label={`${mentor.mentorName}, tersedia`}>
             <span>{initials(mentor.mentorName)}<i /></span>
-            <small>Tersedia</small>
+            <small>{text("Tersedia", "Available")}</small>
           </Link>
-        )) : <Link className="mentor-empty" href="/mentor" aria-label="Buka halaman Mentor"><Icon name="chat" /><span>Belum ada</span></Link>}
-        <Link className="mentor-chat" href="/mentor" aria-label="Buka chat mentor"><Icon name="chat" /></Link>
-        <Link className="mentor-add" href="/mentor" aria-label="Tambahkan sesi mentor"><Icon name="plus" /></Link>
+        )) : <Link className="mentor-empty" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="chat" /><span>{text("Belum ada", "None available")}</span></Link>}
+        <Link className="mentor-chat" href="/mentor" aria-label={text("Buka chat mentor", "Open mentor chat")}><Icon name="chat" /></Link>
+        <Link className="mentor-add" href="/mentor" aria-label={text("Tambahkan sesi mentor", "Add mentor session")}><Icon name="plus" /></Link>
       </aside>
 
-      <nav className="bottom-nav" aria-label="Navigasi utama ponsel">
-        <Link href="/" aria-label="Beranda"><Icon name="home" /><span>Beranda</span></Link>
-        <Link href="/mentor" aria-label="Mentor"><Icon name="mentor" /><span>Mentor</span></Link>
-        <Link href="/kamus" aria-label="Kamus"><Icon name="book" /><span>Kamus</span></Link>
-        <Link className="active" href="/dasbor" aria-label="Dasbor" aria-current="page"><Icon name="grid" /><span>Dasbor</span></Link>
+      <nav className="bottom-nav" aria-label={text("Navigasi utama ponsel", "Mobile navigation")}>
+        <Link href="/" aria-label={text("Beranda", "Home")}><Icon name="home" /><span>{text("Beranda", "Home")}</span></Link>
+        <Link href="/mentor" aria-label={text("Mentor", "Mentor")}><Icon name="mentor" /><span>{text("Mentor", "Mentor")}</span></Link>
+        <Link href="/kamus" aria-label={text("Kamus", "Glossary")}><Icon name="book" /><span>{text("Kamus", "Glossary")}</span></Link>
+        <Link className="active" href="/dasbor" aria-label={text("Dasbor", "Dashboard")} aria-current="page"><Icon name="grid" /><span>{text("Dasbor", "Dashboard")}</span></Link>
+        <Link href="/pengaturan" aria-label={text("Pengaturan", "Settings")}><Icon name="settings" /><span>{text("Pengaturan", "Settings")}</span></Link>
       </nav>
 
       {(notice || authToast) && <div className="dashboard-toast" role="status" aria-live="polite">{notice || authToast}</div>}

@@ -4,6 +4,7 @@ import { AuthProvider } from "@/app/auth-provider";
 import ScrollWatcher from "@/app/scroll-watcher";
 import { ThemeScript } from "./theme-script";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
+import { LanguageProvider } from "@/app/language-provider";
 
 export const metadata: Metadata = {
   title: "Ruang Asa — Temukan Beasiswa, Raih Asa",
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               : null
           }
         >
-          {children}
+          <LanguageProvider>{children}</LanguageProvider>
         </AuthProvider>
       </body>
     </html>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/app/language-provider";
 
 type Theme = "light" | "dark";
 
 export default function ThemeToggle() {
+  const { language } = useLanguage();
+  const english = language === "en";
   const [theme, setTheme] = useState<Theme>("dark");
   const startX = useRef<number | null>(null);
 
@@ -25,7 +28,8 @@ export default function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={theme === "dark"}
-      aria-label="Mode gelap"
+      aria-label={english ? "Dark mode" : "Mode gelap"}
+      title={english ? "Switch color theme" : "Ganti tema warna"}
       className="theme-switch"
       onPointerDown={(e) => {
         startX.current = e.clientX;

@@ -1,46 +1,33 @@
-import Image from "next/image";
-import Link from "next/link";
-import AccountMenu from "@/app/account-menu";
+"use client";
+
 import { MentorBooking } from "./mentor-booking";
-import AccessibilityControls from "@/app/accessibility-controls";
+import FeaturePageLayout from "@/app/feature-page-layout";
+import { useLanguage } from "@/app/language-provider";
 
 export default function MentorPage() {
+  const { text } = useLanguage();
   return (
-    <main className="dashboard-page">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Ruang Asa, beranda">
-          <Image
-            className="brand-mark"
-            src="/ruang-asa-icon.svg"
-            alt=""
-            width={40}
-            height={40}
-          />
-          <span>Ruang Asa</span>
-        </Link>
-        <nav className="top-actions" aria-label="Navigasi akun">
-          <Link className="top-link" href="/">
-            Beranda
-          </Link>
-          <Link className="top-link" href="/dasbor">
-            Dasbor
-          </Link>
-          <AccessibilityControls />
-          <AccountMenu />
-        </nav>
-      </header>
-      <section className="dashboard-heading">
-        <p className="eyebrow">Ruang Asa / Mentor</p>
-        <h1>Belajar bareng mentor.</h1>
+    <FeaturePageLayout
+      activePage="mentor"
+      eyebrow="Ruang Asa / Mentor"
+      eyebrowEn="Ruang Asa / Mentoring"
+      title="Belajar bareng mentor"
+      titleEn="Learn with a mentor"
+    >
+      <section className="feature-hero glass-card">
+        <p className="eyebrow">{text("Bimbingan yang mendukung langkahmu", "Guidance to support your next step")}</p>
+        <h1>{text("Belajar bareng mentor.", "Learn with a mentor.")}</h1>
         <p>
-          Booking perlu akun agar mentor tahu siapa yang memesan. Akun tidak
-          diperlukan untuk memakai fitur Ruang Asa lainnya.
+        {text(
+          "Booking perlu akun agar mentor tahu siapa yang memesan. Akun tidak diperlukan untuk memakai fitur Ruang Asa lainnya.",
+          "Sign in to book a session so your mentor knows who made the request. An account is not needed for other Ruang Asa features.",
+        )}
         </p>
       </section>
       <MentorBooking />
-      <footer>
-        <p>Jadwal hanya akan ditampilkan setelah mentor mengonfirmasi slotnya.</p>
+      <footer className="feature-footer">
+        <p>{text("Jadwal hanya akan ditampilkan setelah mentor mengonfirmasi slotnya.", "Schedules appear here after mentors confirm their availability.")}</p>
       </footer>
-    </main>
+    </FeaturePageLayout>
   );
 }

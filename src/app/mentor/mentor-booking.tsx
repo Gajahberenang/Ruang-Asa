@@ -6,6 +6,7 @@ import { useAuth } from "@/app/auth-provider";
 import { readProgressState, writeProgressState } from "@/lib/progress-state";
 import { mentorSlots } from "@/lib/mentor-slots";
 import { isSupabaseNetworkError } from "@/lib/supabase/network-error";
+import { useLanguage } from "@/app/language-provider";
 
 type TakenSlot = { mentor_id: string; slot: string };
 type OwnBooking = TakenSlot & { id: string; created_at: string };
@@ -23,6 +24,7 @@ function slotKey(mentorId: string, slot: string): string {
 }
 
 export function MentorBooking() {
+  const { text } = useLanguage();
   const { supabase, user, showToast } = useAuth();
   const [taken, setTaken] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<TakenSlot | null>(null);
@@ -37,7 +39,7 @@ export function MentorBooking() {
     const { data, error } = await supabase.from("bookings").select("mentor_id,slot");
     if (error) {
       setLoading(false);
-      showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+      showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
       return;
     }
     setTaken(
@@ -46,7 +48,7 @@ export function MentorBooking() {
       ),
     );
     setLoading(false);
-  }, [showToast, supabase]);
+  }, [showToast, supabase, text]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -72,22 +74,22 @@ export function MentorBooking() {
         slot,
       });
       if (error?.code === "23505") {
-        showToast("Slot ini baru saja dipesan orang lain");
+        showToast(text("Slot ini baru saja dipesan orang lain", "This slot was just booked by someone else."));
         await refreshTaken();
         return;
       }
       if (error) {
         showToast(
           isSupabaseNetworkError(error)
-            ? "Tidak bisa terhubung. Datamu aman di HP ini."
-            : "Booking belum berhasil. Periksa koneksi lalu coba lagi.",
+            ? text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device.")
+            : text("Booking belum berhasil. Periksa koneksi lalu coba lagi.", "Booking failed. Check your connection and try again."),
         );
         return;
       }
       setTaken((current) => new Set(current).add(slotKey(mentorId, slot)));
-      showToast("Sesi mentor berhasil dipesan.");
+      showToast(text("Sesi mentor berhasil dipesan.", "Mentor session booked."));
     },
-    [refreshTaken, showToast, supabase, user],
+    [refreshTaken, showToast, supabase, user, text],
   );
 
   useEffect(() => {
@@ -106,12 +108,12 @@ export function MentorBooking() {
 
   return (
     <section className="roadmap-dashboard-card mentor-booking" aria-labelledby="mentor-booking-title">
-      <p className="eyebrow">Bantuan / Mentor</p>
-      <h2 id="mentor-booking-title">Booking mentor</h2>
+      <p className="eyebrow">{text("Bantuan / Mentor", "Support / Mentoring")}</p>
+      <h2 id="mentor-booking-title">{text("Booking mentor", "Book a mentor")}</h2>
       {!mentorSlots.length ? (
-        <p>Jadwal mentor belum tersedia. Slot akan muncul di sini setelah jadwal dikonfirmasi.</p>
+        <p>{text("Jadwal mentor belum tersedia. Slot akan muncul di sini setelah jadwal dikonfirmasi.", "Mentor schedules are not available yet. Slots will appear here once confirmed.")}</p>
       ) : loading ? (
-        <p role="status">Memuat slot mentor...</p>
+        <p role="status">{text("Memuat slot mentor...", "Loading mentor slots...")}</p>
       ) : (
         <ul>
           {mentorSlots.map((mentorSlot) => {
@@ -127,7 +129,7 @@ export function MentorBooking() {
                   disabled={reserved}
                   onClick={() => void book(mentorSlot.mentorId, mentorSlot.slot)}
                 >
-                  {reserved ? "Sudah dipesan" : "Pilih slot"}
+                  {reserved ? text("Sudah dipesan", "Booked") : text("Pilih slot", "Choose slot")}
                 </button>
               </li>
             );
@@ -135,28 +137,28 @@ export function MentorBooking() {
         </ul>
       )}
       {!user && mentorSlots.length > 0 && (
-        <p className="auth-copy">Masuk diperlukan agar mentor tahu siapa yang memesan.</p>
+        <p className="auth-copy">{text("Masuk diperlukan agar mentor tahu siapa yang memesan.", "Sign in so the mentor knows who is booking.")}</p>
       )}
       {selected && (
         <div className="account-dialog-backdrop">
           <section className="account-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-login-title">
-            <h2 id="booking-login-title">Masuk dulu untuk memesan sesi</h2>
-            <p>Masuk agar mentor tahu siapa yang memesan. Pilihan slot akan dibawa setelah masuk.</p>
+            <h2 id="booking-login-title">{text("Masuk dulu untuk memesan sesi", "Sign in to book your session")}</h2>
+            <p>{text("Masuk agar mentor tahu siapa yang memesan. Pilihan slot akan dibawa setelah masuk.", "Sign in so the mentor knows who is booking. Your selected slot will be saved.")}</p>
             <div className="account-dialog-actions">
               <Link
                 className="auth-button"
                 href={`/masuk?next=${encodeURIComponent(`/mentor?mentor=${encodeURIComponent(selected.mentor_id)}&slot=${encodeURIComponent(selected.slot)}`)}#masuk`}
               >
-                Masuk
+                {text("Masuk", "Sign in")}
               </Link>
               <Link
                 className="auth-secondary-button"
                 href={`/masuk?next=${encodeURIComponent(`/mentor?mentor=${encodeURIComponent(selected.mentor_id)}&slot=${encodeURIComponent(selected.slot)}`)}#daftar`}
               >
-                Daftar
+                {text("Daftar", "Create account")}
               </Link>
               <button type="button" className="auth-text-button" onClick={() => setSelected(null)}>
-                Nanti saja
+                {text("Nanti saja", "Maybe later")}
               </button>
             </div>
           </section>
@@ -167,6 +169,7 @@ export function MentorBooking() {
 }
 
 export function AccountBookings() {
+  const { text } = useLanguage();
   const { supabase, user, showToast } = useAuth();
   const [bookings, setBookings] = useState<OwnBooking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -216,8 +219,8 @@ export function AccountBookings() {
       if (error) {
         showToast(
           isSupabaseNetworkError(error)
-            ? "Tidak bisa terhubung. Datamu aman di HP ini."
-            : "Booking belum bisa dibatalkan. Coba lagi saat terhubung.",
+            ? text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device.")
+            : text("Booking belum bisa dibatalkan. Coba lagi saat terhubung.", "Could not cancel booking. Try again when connected."),
         );
         return;
       }
@@ -229,20 +232,20 @@ export function AccountBookings() {
         );
         writeProgressState({ ...current, bookings: remaining });
       } catch {
-        showToast("Booking lokal belum bisa diubah.");
+        showToast(text("Booking lokal belum bisa diubah.", "Local booking could not be updated."));
         return;
       }
     }
     await refresh();
-    showToast("Booking dibatalkan.");
+    showToast(text("Booking dibatalkan.", "Booking cancelled."));
   }
 
   return (
     <section className="roadmap-dashboard-card" aria-labelledby="my-bookings-title">
-      <p className="eyebrow">Mentor / Sesi</p>
-      <h2 id="my-bookings-title">Booking saya</h2>
+      <p className="eyebrow">{text("Mentor / Sesi", "Mentoring / Sessions")}</p>
+      <h2 id="my-bookings-title">{text("Booking saya", "My bookings")}</h2>
       {loading ? (
-        <p role="status">Memuat booking...</p>
+        <p role="status">{text("Memuat booking...", "Loading bookings...")}</p>
       ) : bookings.length ? (
         <ul>
           {bookings.map((booking) => (
@@ -252,19 +255,20 @@ export function AccountBookings() {
                 <span>{booking.slot}</span>
               </div>
               <button type="button" onClick={() => void cancel(booking)}>
-                Batalkan booking
+              {text("Batalkan booking", "Cancel booking")}
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p>Belum ada sesi mentor yang dipesan.</p>
+        <p>{text("Belum ada sesi mentor yang dipesan.", "You have not booked a mentor session yet.")}</p>
       )}
     </section>
   );
 }
 
 export function MentorBookingsForMe() {
+  const { text } = useLanguage();
   const { supabase, user, showToast } = useAuth();
   const [sessions, setSessions] = useState<MentorSession[]>([]);
   const [loading, setLoading] = useState(true);
@@ -284,7 +288,7 @@ export function MentorBookingsForMe() {
           const error = response.error;
           if (!active) return;
           if (error) {
-            showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+            showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
           } else {
             setSessions((data ?? []) as MentorSession[]);
           }
@@ -295,15 +299,15 @@ export function MentorBookingsForMe() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [showToast, supabase, user]);
+  }, [showToast, supabase, user, text]);
 
   if (!user) return null;
   return (
     <section className="roadmap-dashboard-card" aria-labelledby="mentor-sessions-title">
-      <p className="eyebrow">Mentor / Pemesanan</p>
-      <h2 id="mentor-sessions-title">Sesi yang dipesan denganmu</h2>
+      <p className="eyebrow">{text("Mentor / Pemesanan", "Mentoring / Bookings")}</p>
+      <h2 id="mentor-sessions-title">{text("Sesi yang dipesan denganmu", "Sessions booked with you")}</h2>
       {loading ? (
-        <p role="status">Memuat sesi...</p>
+        <p role="status">{text("Memuat sesi...", "Loading sessions...")}</p>
       ) : sessions.length ? (
         <ul>
           {sessions.map((session) => (
@@ -316,7 +320,7 @@ export function MentorBookingsForMe() {
           ))}
         </ul>
       ) : (
-        <p>Belum ada sesi yang memesan slot mentor milikmu.</p>
+        <p>{text("Belum ada sesi yang memesan slot mentor milikmu.", "No one has booked your mentor slots yet.")}</p>
       )}
     </section>
   );

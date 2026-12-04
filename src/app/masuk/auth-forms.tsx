@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/auth-provider";
 import { isSupabaseNetworkError } from "@/lib/supabase/network-error";
+import { useLanguage } from "@/app/language-provider";
 
 type Tab = "masuk" | "daftar";
 
@@ -28,6 +29,7 @@ function saveLoginBlock(failures: number, until: number) {
 }
 
 export default function AuthForms() {
+  const { text } = useLanguage();
   const { supabase, showToast } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("masuk");
@@ -59,7 +61,7 @@ export default function AuthForms() {
 
   function validateEmail(): boolean {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setEmailError("Masukkan email yang valid.");
+      setEmailError(text("Masukkan email yang valid.", "Enter a valid email address."));
       return false;
     }
     setEmailError("");
@@ -71,18 +73,18 @@ export default function AuthForms() {
     setMessage("");
     setPasswordError("");
     if (!validateEmail() || !password) {
-      if (!password) setPasswordError("Masukkan kata sandi.");
+      if (!password) setPasswordError(text("Masukkan kata sandi.", "Enter your password."));
       return;
     }
     if (!supabase) {
-      showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+      showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
       return;
     }
 
     const block = readLoginBlock();
     if (block.until > Date.now()) {
       const seconds = Math.ceil((block.until - Date.now()) / 1000);
-      showToast(`Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`);
+      showToast(text(`Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`, `Too many attempts. Try again in ${seconds} seconds.`));
       return;
     }
 
@@ -95,14 +97,14 @@ export default function AuthForms() {
 
     if (error) {
       if (isSupabaseNetworkError(error)) {
-        showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+        showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
         return;
       }
       const failures = block.failures + 1;
       const until = failures >= 5 ? Date.now() + 60_000 : 0;
       saveLoginBlock(failures >= 5 ? 0 : failures, until);
-      setPasswordError("Email atau kata sandi salah");
-      if (until) showToast("Tunggu satu menit sebelum mencoba masuk lagi.");
+      setPasswordError(text("Email atau kata sandi salah", "Incorrect email or password."));
+      if (until) showToast(text("Tunggu satu menit sebelum mencoba masuk lagi.", "Wait one minute before trying again."));
       return;
     }
 
@@ -123,11 +125,11 @@ export default function AuthForms() {
     setPasswordError("");
     if (!validateEmail()) return;
     if (password.length < 8) {
-      setPasswordError("Kata sandi minimal 8 karakter.");
+      setPasswordError(text("Kata sandi minimal 8 karakter.", "Password must be at least 8 characters."));
       return;
     }
     if (!supabase) {
-      showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+      showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
       return;
     }
 
@@ -151,13 +153,13 @@ export default function AuthForms() {
 
     if (error) {
       if (isSupabaseNetworkError(error)) {
-        showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+        showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
       } else if (error.code === "user_already_exists" || /already registered/i.test(error.message)) {
-        setEmailError("Email ini sudah terdaftar. Coba masuk.");
+        setEmailError(text("Email ini sudah terdaftar. Coba masuk.", "This email is already registered. Try signing in."));
       } else if (/password/i.test(error.message)) {
-        setPasswordError("Kata sandi tidak memenuhi aturan Supabase.");
+        setPasswordError(text("Kata sandi tidak memenuhi aturan Supabase.", "Password does not meet Supabase requirements."));
       } else {
-        setMessage("Pendaftaran belum berhasil. Periksa koneksi lalu coba lagi.");
+        setMessage(text("Pendaftaran belum berhasil. Periksa koneksi lalu coba lagi.", "Sign-up failed. Check your connection and try again."));
       }
       return;
     }
@@ -181,16 +183,18 @@ export default function AuthForms() {
     });
     setBusy(false);
     if (error && isSupabaseNetworkError(error)) {
-      showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+      showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
     }
-    setResendMessage(error ? "Email belum terkirim. Coba lagi beberapa saat." : "Email verifikasi dikirim ulang. Periksa kotak masuk atau spam.");
+    setResendMessage(error
+      ? text("Email belum terkirim. Coba lagi beberapa saat.", "Email was not sent. Try again shortly.")
+      : text("Email verifikasi dikirim ulang. Periksa kotak masuk atau spam.", "Verification email resent. Check your inbox or spam folder."));
   }
 
   async function requestPasswordReset() {
     setMessage("");
     if (!validateEmail()) return;
     if (!supabase) {
-      showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+      showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
       return;
     }
     setBusy(true);
@@ -202,27 +206,29 @@ export default function AuthForms() {
     setBusy(false);
     if (error) {
       if (isSupabaseNetworkError(error)) {
-        showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
+        showToast(text("Tidak bisa terhubung. Datamu aman di HP ini.", "Unable to connect. Your data is safe on this device."));
         return;
       }
-      showToast("Email pemulihan belum terkirim. Coba lagi saat terhubung.");
+      showToast(text("Email pemulihan belum terkirim. Coba lagi saat terhubung.", "Recovery email could not be sent. Try again when connected."));
     } else {
-      setMessage("Tautan untuk mengatur ulang kata sandi sudah dikirim ke emailmu.");
+      setMessage(text("Tautan untuk mengatur ulang kata sandi sudah dikirim ke emailmu.", "A password reset link has been sent to your email."));
     }
   }
 
   if (registeredEmail) {
     return (
       <section className="verification-card" aria-labelledby="verification-title">
-        <h2 id="verification-title">Cek emailmu</h2>
+        <h2 id="verification-title">{text("Cek emailmu", "Check your email")}</h2>
         <p>
-          Jika alamat email valid, tautan verifikasi akan dikirim ke{" "}
+          {text("Jika alamat email valid, tautan verifikasi akan dikirim ke", "If the email address is valid, a verification link will be sent to")}{" "}
           <strong>{registeredEmail}</strong>. Buka tautan tersebut untuk
-          mengaktifkan akun.
+          {text(" mengaktifkan akun.", " activate your account.")}
         </p>
         <p className="privacy-copy">
-          Email belum masuk? Periksa folder spam. Jika belum ada, pastikan
-          konfirmasi email dan SMTP diatur pada pengaturan Auth proyek Supabase.
+          {text(
+            "Email belum masuk? Periksa folder spam. Jika belum ada, pastikan konfirmasi email dan SMTP diatur pada pengaturan Auth proyek Supabase.",
+            "Didn't receive the email? Check your spam folder. If it is not there, confirm email verification and SMTP settings in your Supabase Auth project.",
+          )}
         </p>
         <button
           className="auth-button"
@@ -230,7 +236,7 @@ export default function AuthForms() {
           onClick={() => void resendVerification()}
           disabled={busy}
         >
-          {busy ? "Mengirim..." : "Kirim ulang email"}
+          {busy ? text("Mengirim...", "Sending...") : text("Kirim ulang email", "Resend email")}
         </button>
         <p className="auth-live" aria-live="polite">{resendMessage}</p>
       </section>
@@ -239,7 +245,7 @@ export default function AuthForms() {
 
   return (
     <div className="auth-tabs">
-      <div className="auth-tab-list" role="tablist" aria-label="Masuk atau daftar">
+      <div className="auth-tab-list" role="tablist" aria-label={text("Masuk atau daftar", "Sign in or sign up")}>
         <button
           id="tab-masuk"
           className={tab === "masuk" ? "selected" : ""}
@@ -249,7 +255,7 @@ export default function AuthForms() {
           aria-controls="panel-masuk"
           onClick={() => chooseTab("masuk")}
         >
-          Masuk
+          {text("Masuk", "Sign in")}
         </button>
         <button
           id="tab-daftar"
@@ -260,7 +266,7 @@ export default function AuthForms() {
           aria-controls="panel-daftar"
           onClick={() => chooseTab("daftar")}
         >
-          Daftar
+          {text("Daftar", "Sign up")}
         </button>
       </div>
 
@@ -280,7 +286,7 @@ export default function AuthForms() {
             <p id="login-email-error" className="auth-field-error" aria-live="polite">
               {emailError}
             </p>
-            <label htmlFor="login-password">Kata sandi</label>
+            <label htmlFor="login-password">{text("Kata sandi", "Password")}</label>
             <div className="password-input">
               <input
                 id="login-password"
@@ -295,20 +301,20 @@ export default function AuthForms() {
                 type="button"
                 className="password-toggle"
                 onClick={() => setPasswordVisible((visible) => !visible)}
-                aria-label={passwordVisible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-label={passwordVisible ? text("Sembunyikan kata sandi", "Hide password") : text("Tampilkan kata sandi", "Show password")}
               >
-                {passwordVisible ? "Sembunyikan" : "Tampilkan"}
+                {passwordVisible ? text("Sembunyikan", "Hide") : text("Tampilkan", "Show")}
               </button>
             </div>
             <p id="login-password-error" className="auth-field-error" aria-live="polite">
               {passwordError}
             </p>
             <button className="auth-text-button" type="button" onClick={() => void requestPasswordReset()}>
-              Lupa kata sandi?
+              {text("Lupa kata sandi?", "Forgot password?")}
             </button>
             {message && <p className="auth-live" aria-live="polite">{message}</p>}
             <button className="auth-button" type="submit" disabled={busy}>
-              {busy ? "Memeriksa..." : "Masuk"}
+              {busy ? text("Memeriksa...", "Signing in...") : text("Masuk", "Sign in")}
             </button>
           </form>
         </section>
@@ -328,7 +334,7 @@ export default function AuthForms() {
             <p id="register-email-error" className="auth-field-error" aria-live="polite">
               {emailError}
             </p>
-            <label htmlFor="register-password">Kata sandi (minimal 8 karakter)</label>
+            <label htmlFor="register-password">{text("Kata sandi (minimal 8 karakter)", "Password (at least 8 characters)")}</label>
             <div className="password-input">
               <input
                 id="register-password"
@@ -343,9 +349,9 @@ export default function AuthForms() {
                 type="button"
                 className="password-toggle"
                 onClick={() => setPasswordVisible((visible) => !visible)}
-                aria-label={passwordVisible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-label={passwordVisible ? text("Sembunyikan kata sandi", "Hide password") : text("Tampilkan kata sandi", "Show password")}
               >
-                {passwordVisible ? "Sembunyikan" : "Tampilkan"}
+                {passwordVisible ? text("Sembunyikan", "Hide") : text("Tampilkan", "Show")}
               </button>
             </div>
             <p id="register-password-error" className="auth-field-error" aria-live="polite">
@@ -353,20 +359,20 @@ export default function AuthForms() {
             </p>
             {message && <p className="auth-live" aria-live="polite">{message}</p>}
             <button className="auth-button" type="submit" disabled={busy}>
-              {busy ? "Membuat akun..." : "Buat akun"}
+              {busy ? text("Membuat akun...", "Creating account...") : text("Buat akun", "Create account")}
             </button>
           </form>
           <p className="privacy-copy">
-            Email, progres, dan booking disimpan di Supabase; kata sandi
-            dikelola oleh Supabase. Profil dapat dilengkapi setelah masuk dari
-            halaman Profil. Data dipakai untuk sinkron progres dan mengelola
-            sesi mentor. Kamu bisa menghapus data akun dari halaman Profil.
+            {text(
+              "Email, progres, dan booking disimpan di Supabase; kata sandi dikelola oleh Supabase. Profil dapat dilengkapi setelah masuk dari halaman Profil. Data dipakai untuk sinkron progres dan mengelola sesi mentor. Kamu bisa menghapus data akun dari halaman Profil.",
+              "Email, progress, and bookings are stored in Supabase; Supabase manages your password. Complete your profile after signing in. Your data is used to sync progress and manage mentor sessions. You can delete account data from your profile.",
+            )}
           </p>
         </section>
       )}
       {!supabase && (
         <p className="auth-live" role="status">
-          Akun belum tersambung. Fitur lokal tetap bisa digunakan.
+          {text("Akun belum tersambung. Fitur lokal tetap bisa digunakan.", "Account is not connected. Local features are still available.")}
         </p>
       )}
     </div>

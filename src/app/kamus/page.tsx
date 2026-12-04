@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import GlossarySearch from "./glossary-search";
-import AccountMenu from "@/app/account-menu";
-import AccessibilityControls from "@/app/accessibility-controls";
+import GlossaryPageContent from "./glossary-page-content";
 
 export const metadata: Metadata = {
   title: "Kamus Beasiswa — Ruang Asa",
@@ -81,62 +77,5 @@ const terms = [
 ].sort((a, b) => a.title.localeCompare(b.title, "id"));
 
 export default function GlossaryPage() {
-  return (
-    <main className="glossary-page">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="Ruang Asa, beranda">
-          <Image
-            className="brand-mark"
-            src="/ruang-asa-icon.svg"
-            alt=""
-            width={40}
-            height={40}
-          />
-          <span>Ruang Asa</span>
-        </Link>
-        <nav className="top-actions" aria-label="Navigasi akun">
-          <Link className="top-link" href="/">
-            Beranda
-          </Link>
-          <Link className="top-link" href="/dasbor">
-            Dasbor
-          </Link>
-          <Link className="top-link" href="/mentor">
-            Mentor
-          </Link>
-          <AccessibilityControls />
-          <AccountMenu />
-        </nav>
-      </header>
-
-      <section className="glossary-hero" aria-labelledby="glossary-title">
-        <p className="eyebrow">Panduan istilah pendidikan</p>
-        <h1 id="glossary-title">Kamus Beasiswa</h1>
-        <p>
-          Pahami istilah yang sering muncul saat mencari beasiswa dan
-          menyiapkan berkas pendaftaran.
-        </p>
-      </section>
-
-      <section className="glossary-section" aria-labelledby="terms-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Ringkas dan mudah dipahami</p>
-            <h2 id="terms-title">Jelajahi istilah</h2>
-          </div>
-          <Link className="glossary-home-link" href="/">
-            Kembali ke beasiswa
-          </Link>
-        </div>
-        <GlossarySearch terms={terms} />
-      </section>
-
-      <footer>
-        <p>
-          Ketentuan dan istilah dapat berbeda antarpenyelenggara. Pastikan
-          informasi terbaru di sumber resmi program beasiswa.
-        </p>
-      </footer>
-    </main>
-  );
+  return <GlossaryPageContent terms={terms} />;
 }

@@ -6,9 +6,9 @@ import { scholarships, type Scholarship } from "@/lib/scholarships";
 import ScholarshipChatbot from "@/app/scholarship-chatbot";
 import { RoadmapTasks } from "@/app/roadmap-components";
 import AccountMenu from "@/app/account-menu";
-import AccessibilityControls from "@/app/accessibility-controls";
 import ThemeToggle from "@/app/theme-toggle";
 import { useAuth } from "@/app/auth-provider";
+import { useLanguage } from "@/app/language-provider";
 import {
   PROGRESS_EVENT,
   readProgressState,
@@ -33,7 +33,7 @@ const fields = [
   "Bahasa dan Seni",
 ];
 
-type IconName = "home" | "mentor" | "book" | "road" | "grid" | "plus" | "search" | "chat" | "arrow" | "bookmark";
+type IconName = "home" | "mentor" | "book" | "road" | "grid" | "settings" | "plus" | "search" | "chat" | "arrow" | "bookmark";
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -42,6 +42,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     book: <><path d="M4 19a3 3 0 0 1 3-3h13V4H7a3 3 0 0 0-3 3z"/><path d="M4 7v12"/></>,
     road: <><path d="M8 3 5 21M16 3l3 18M12 6v3M12 14v4"/></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 2.4-2.4 1.4-1.2-1.2a8 8 0 0 1-2 .8L15 21h-3l-.3-2.5a8 8 0 0 1-2-.8l-1.9 1.3-2.1-1.5 1-2.2a8 8 0 0 1-.7-2L3.5 13v-2l2.5-.3a8 8 0 0 1 .8-2L5.5 6.8 7 4.7l2.2 1a8 8 0 0 1 2-.7L11.5 2h2l.3 2.5a8 8 0 0 1 2 .8l2.1-1.3 2 1.5-1 2.2a8 8 0 0 1 .7 2l2.5.3v2l-2.5.3a8 8 0 0 1-.8 2Z"/></>,
     plus: <><path d="M12 5v14M5 12h14"/></>,
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     chat: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></>,
@@ -51,19 +52,19 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-function greeting(hour: number) {
-  if (hour < 11) return "Selamat pagi";
-  if (hour < 15) return "Selamat siang";
-  if (hour < 18) return "Selamat sore";
-  return "Selamat malam";
+function greeting(hour: number, english: boolean) {
+  if (hour < 11) return english ? "Good morning" : "Selamat pagi";
+  if (hour < 15) return english ? "Good afternoon" : "Selamat siang";
+  if (hour < 18) return english ? "Good afternoon" : "Selamat sore";
+  return english ? "Good evening" : "Selamat malam";
 }
 
-function categoryFor(item: Scholarship) {
-  if (item.fields.some((field) => /Teknik|Sains|Teknologi/i.test(field))) return "Teknologi";
-  if (item.fields.some((field) => /Ekonomi|Bisnis/i.test(field))) return "Ekonomi";
-  if (item.fields.some((field) => /Pendidikan/i.test(field))) return "Pendidikan";
-  if (item.fields.some((field) => /Kesehatan/i.test(field))) return "Kesehatan";
-  return "Umum";
+function categoryFor(item: Scholarship, english = false) {
+  if (item.fields.some((field) => /Teknik|Sains|Teknologi/i.test(field))) return english ? "Technology" : "Teknologi";
+  if (item.fields.some((field) => /Ekonomi|Bisnis/i.test(field))) return english ? "Economics" : "Ekonomi";
+  if (item.fields.some((field) => /Pendidikan/i.test(field))) return english ? "Education" : "Pendidikan";
+  if (item.fields.some((field) => /Kesehatan/i.test(field))) return english ? "Healthcare" : "Kesehatan";
+  return english ? "General" : "Umum";
 }
 
 function artworkFor(item: Scholarship) {
@@ -147,6 +148,8 @@ function ScholarshipArtwork({ item }: { item: Scholarship }) {
 }
 
 export default function Home() {
+  const { language, text } = useLanguage();
+  const english = language === "en";
   const { profile } = useAuth();
   const [query, setQuery] = useState("");
   const [field, setField] = useState(fields[0]);
@@ -257,40 +260,44 @@ export default function Home() {
       <aside className="rail" aria-label="Navigasi utama">
         <Link className="rail-logo" href="/" aria-label="Ruang Asa, beranda">{"//"}</Link>
         <nav className="rail-nav">
-          <Link className="rail-button active" href="/" aria-label="Beranda" aria-current="page" title="Beranda"><Icon name="home" /></Link>
-          <Link className="rail-button" href="/mentor" aria-label="Mentor" title="Mentor"><Icon name="mentor" /></Link>
-          <Link className="rail-button" href="/kamus" aria-label="Kamus" title="Kamus"><Icon name="book" /></Link>
-          <Link className="rail-button" href="/beasiswa/kip-kuliah#peta-kip-kuliah" aria-label="Peta Jalan" title="Peta Jalan"><Icon name="road" /></Link>
-          <Link className="rail-button" href="/dasbor" aria-label="Dasbor" title="Dasbor"><Icon name="grid" /></Link>
+          <Link className="rail-button active" href="/" aria-label={text("Beranda", "Home")} aria-current="page" title={text("Beranda", "Home")}><Icon name="home" /></Link>
+          <Link className="rail-button" href="/mentor" aria-label={text("Mentor", "Mentor")} title={text("Mentor", "Mentor")}><Icon name="mentor" /></Link>
+          <Link className="rail-button" href="/kamus" aria-label={text("Kamus", "Glossary")} title={text("Kamus", "Glossary")}><Icon name="book" /></Link>
+          <Link className="rail-button" href="/beasiswa/kip-kuliah#peta-kip-kuliah" aria-label={text("Peta Jalan", "Roadmap")} title={text("Peta Jalan", "Roadmap")}><Icon name="road" /></Link>
+          <Link className="rail-button" href="/dasbor" aria-label={text("Dasbor", "Dashboard")} title={text("Dasbor", "Dashboard")}><Icon name="grid" /></Link>
+          <Link className="rail-button" href="/pengaturan" aria-label={text("Pengaturan", "Settings")} title={text("Pengaturan", "Settings")}><Icon name="settings" /></Link>
         </nav>
-        <a className="rail-add" href="#scholarship-query" aria-label="Cari peluang" title="Cari peluang"><Icon name="plus" /></a>
+        <a className="rail-add" href="#scholarship-query" aria-label={text("Cari peluang", "Find scholarships")} title={text("Cari peluang", "Find scholarships")}><Icon name="plus" /></a>
       </aside>
 
       <section className="dashboard-content">
         <header className="dashboard-topline home-topline">
           <div className="greeting">
-            <strong>{greeting(hour)}, <b>{profile?.nama?.trim() || "teman"}</b></strong>
-            <span>Temukan peluang pendidikanmu</span>
+            <strong>{greeting(hour, english)}, <b>{profile?.nama?.trim() || text("teman", "friend")}</b></strong>
+            <span>{text("Temukan peluang pendidikanmu", "Find your education opportunities")}</span>
           </div>
           <label className="dashboard-search">
             <Icon name="search" size={18} />
-            <span className="sr-only">Cari nama beasiswa, penyelenggara, atau kata kunci</span>
+            <span className="sr-only">{text("Cari nama beasiswa, penyelenggara, atau kata kunci", "Search scholarships, providers, or keywords")}</span>
             <input
               id="scholarship-query"
               type="search"
               value={query}
               maxLength={100}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari peluang beasiswa..."
+              placeholder={text("Cari peluang beasiswa...", "Search scholarships...")}
             />
           </label>
           <label className="home-field-filter">
-            <span className="sr-only">Filter bidang studi</span>
+            <span className="sr-only">{text("Filter bidang studi", "Filter by field of study")}</span>
             <select id="field-filter" value={field} onChange={(event) => setField(event.target.value)}>
-              {fields.map((option) => <option key={option} value={option}>{option}</option>)}
+              {fields.map((option, index) => {
+                const englishFields = ["All fields", "Open to all majors", "Healthcare", "Education", "Engineering", "Science and Technology", "Agriculture and Environment", "Economics and Business", "Social Sciences and Law", "Languages and Arts"];
+                return <option key={option} value={option}>{english ? englishFields[index] : option}</option>;
+              })}
             </select>
           </label>
-          <div className="dashboard-tools"><ThemeToggle /><AccessibilityControls /><AccountMenu /></div>
+          <div className="dashboard-tools"><ThemeToggle /><AccountMenu /></div>
         </header>
 
         <div className="dashboard-grid home-grid">
@@ -300,25 +307,25 @@ export default function Home() {
                 <>
                   <div className="featured-copy">
                     <div className="featured-badges">
-                      <span className="popular-badge">Pilihan</span>
-                      <span>{categoryFor(featured)}</span>
+                      <span className="popular-badge">{text("Pilihan", "Featured")}</span>
+                      <span>{categoryFor(featured, english)}</span>
                     </div>
                     <h1 id="hero-title">{featured.title}</h1>
                     <p>{featured.description}</p>
                     <div className="featured-registration">
                       <span className="featured-provider">{featured.provider}</span>
                     </div>
-                    <Link className="featured-detail" href={`/beasiswa/${featured.id}`}>Lihat detail</Link>
+                    <Link className="featured-detail" href={`/beasiswa/${featured.id}`}>{text("Lihat detail", "View details")}</Link>
                   </div>
                   <div className="featured-art"><ScholarshipArtwork item={featured} /></div>
                   <div className="carousel-dots" aria-hidden="true"><i /><i className="active" /><i /></div>
                 </>
               ) : (
                 <div className="home-featured-empty">
-                  <span className="eyebrow">Ruang Asa / Direktori beasiswa</span>
-                  <h1 id="hero-title">{loading ? "Memuat peluang beasiswa..." : "Temukan peluang untukmu."}</h1>
-                  <p>{loading ? "Sedang menyiapkan direktori." : "Coba ubah kata kunci atau bidang studi untuk menemukan peluang."}</p>
-                  {!loading && <button className="featured-detail" type="button" onClick={() => { setQuery(""); setField(fields[0]); }}>Hapus filter</button>}
+                  <span className="eyebrow">{text("Ruang Asa / Direktori beasiswa", "Ruang Asa / Scholarship directory")}</span>
+                  <h1 id="hero-title">{loading ? text("Memuat peluang beasiswa...", "Loading scholarships...") : text("Temukan peluang untukmu.", "Find opportunities for you.")}</h1>
+                  <p>{loading ? text("Sedang menyiapkan direktori.", "Preparing the directory.") : text("Coba ubah kata kunci atau bidang studi untuk menemukan peluang.", "Try changing your keyword or field of study.")}</p>
+                  {!loading && <button className="featured-detail" type="button" onClick={() => { setQuery(""); setField(fields[0]); }}>{text("Hapus filter", "Clear filters")}</button>}
                 </div>
               )}
             </article>
@@ -327,35 +334,35 @@ export default function Home() {
 
             <section className="opportunity-section" aria-labelledby="new-opportunities-title">
               <div className="section-heading">
-                <h2 id="new-opportunities-title">Peluang Pilihan</h2>
-                <a href="#all-opportunities">Lihat Semua</a>
+                <h2 id="new-opportunities-title">{text("Peluang Pilihan", "Featured opportunities")}</h2>
+                <a href="#all-opportunities">{text("Lihat Semua", "View all")}</a>
               </div>
               {loading && !items.length ? (
-                <div className="glass-card home-loading" role="status">Sedang mencari beasiswa…</div>
+                <div className="glass-card home-loading" role="status">{text("Sedang mencari beasiswa…", "Searching scholarships…")}</div>
               ) : items.length ? (
-                <div className="opportunity-carousel home-carousel" aria-label="Peluang beasiswa pilihan" tabIndex={0}>
+                <div className="opportunity-carousel home-carousel" aria-label={text("Peluang beasiswa pilihan", "Featured scholarships")} tabIndex={0}>
                   {items.slice(0, 8).map((item, index) => (
                     <Link className="opportunity-card" href={`/beasiswa/${item.id}`} key={item.id}>
                       <div className={`opportunity-art art-${index % 4}`}><ScholarshipArtwork item={item} /></div>
-                      {index === 0 && <span className="card-bookmark" aria-label="Peluang pilihan"><Icon name="bookmark" size={16} /></span>}
-                      <div className="opportunity-copy"><span>{categoryFor(item)}</span><h3>{item.title}</h3></div>
+                      {index === 0 && <span className="card-bookmark" aria-label={text("Peluang pilihan", "Featured opportunity")}><Icon name="bookmark" size={16} /></span>}
+                      <div className="opportunity-copy"><span>{categoryFor(item, english)}</span><h3>{item.title}</h3></div>
                     </Link>
                   ))}
                 </div>
               ) : (
-                <div className="glass-card home-loading">Belum ada peluang yang cocok dengan filter ini.</div>
+                <div className="glass-card home-loading">{text("Belum ada peluang yang cocok dengan filter ini.", "No opportunities match these filters.")}</div>
               )}
             </section>
 
             <div className="glass-card home-warning">
               <span aria-hidden="true">!</span>
-              <p>Informasi di sini gratis. Jangan transfer uang kepada siapa pun yang menjanjikan kelulusan. Pastikan jadwal dan syarat terbaru di situs resmi penyelenggara.</p>
+              <p>{text("Informasi di sini gratis. Jangan transfer uang kepada siapa pun yang menjanjikan kelulusan. Pastikan jadwal dan syarat terbaru di situs resmi penyelenggara.", "Information here is free. Never pay anyone who promises acceptance. Check the provider's official site for current dates and requirements.")}</p>
             </div>
           </div>
 
           <aside className="dashboard-side home-side">
             <section className="recommendations" aria-labelledby="recommendation-title">
-              <h2 className="sr-only" id="recommendation-title">Peluang lainnya</h2>
+              <h2 className="sr-only" id="recommendation-title">{text("Peluang lainnya", "More opportunities")}</h2>
               {recommendations.map((item) => (
                 <Link className="glass-card recommendation-card" href={`/beasiswa/${item.id}`} key={item.id}>
                   <div className="recommendation-icon"><Icon name="bookmark" /></div>
@@ -365,24 +372,24 @@ export default function Home() {
               ))}
             </section>
             <section className="glass-card home-catalog-stats" aria-live="polite">
-              <h2>{loading ? "Memuat direktori" : `${items.length} peluang ditemukan`}</h2>
-              <p>{field === fields[0] ? "Dari berbagai bidang dan penyelenggara" : `Bidang: ${field}`}</p>
+              <h2>{loading ? text("Memuat direktori", "Loading directory") : english ? `${items.length} opportunities found` : `${items.length} peluang ditemukan`}</h2>
+              <p>{field === fields[0] ? text("Dari berbagai bidang dan penyelenggara", "Across many fields and providers") : `${text("Bidang", "Field")}: ${field}`}</p>
               <div className="home-stat-icon"><Icon name="book" size={26} /></div>
-              <Link href="#all-opportunities">Jelajahi direktori <Icon name="arrow" size={16} /></Link>
+              <Link href="#all-opportunities">{text("Jelajahi direktori", "Explore directory")} <Icon name="arrow" size={16} /></Link>
             </section>
           </aside>
         </div>
 
         <section className="home-directory" id="all-opportunities" aria-labelledby="search-title">
           <div className="section-heading home-directory-heading">
-            <div><span className="home-kicker">Katalog / Direktori</span><h2 id="search-title">Semua Peluang</h2></div>
-            <span className="result-count" aria-live="polite">{loading ? "Memuat…" : `${items.length} beasiswa`}</span>
+            <div><span className="home-kicker">{text("Katalog / Direktori", "Catalog / Directory")}</span><h2 id="search-title">{text("Semua Peluang", "All opportunities")}</h2></div>
+            <span className="result-count" aria-live="polite">{loading ? text("Memuat…", "Loading…") : english ? `${items.length} scholarships` : `${items.length} beasiswa`}</span>
           </div>
-          <p className="source-note">Direktori ini menghubungkanmu ke sumber resmi. Periode pendaftaran, kuota, dan syarat dapat berubah; keputusan akhir ada pada penyelenggara.</p>
+          <p className="source-note">{text("Direktori ini menghubungkanmu ke sumber resmi. Periode pendaftaran, kuota, dan syarat dapat berubah; keputusan akhir ada pada penyelenggara.", "This directory links to official sources. Application periods, quotas, and requirements may change; providers make all final decisions.")}</p>
           {error ? (
-            <div className="glass-card home-empty" role="alert"><h3>Pencarian belum berhasil</h3><p>{error} Coba muat ulang halaman.</p></div>
+            <div className="glass-card home-empty" role="alert"><h3>{text("Pencarian belum berhasil", "Search failed")}</h3><p>{error} {text("Coba muat ulang halaman.", "Try refreshing the page.")}</p></div>
           ) : loading && !items.length ? (
-            <div className="glass-card home-empty" role="status">Sedang mencari beasiswa…</div>
+            <div className="glass-card home-empty" role="status">{text("Sedang mencari beasiswa…", "Searching scholarships…")}</div>
           ) : items.length ? (
             <div className="scholarship-grid home-scholarship-grid">
               {items.map((item, index) => (
@@ -393,35 +400,36 @@ export default function Home() {
                   <p>{item.description}</p>
                   <div className="card-fields">{item.fields.map((itemField) => <span className="field-tag" key={itemField}>{itemField}</span>)}</div>
                   <div className="keywords">{item.keywords.slice(0, 4).map((keyword) => <span key={keyword}>{keyword}</span>)}</div>
-                  <Link className="overview-link" href={`/beasiswa/${item.id}`}>Lihat overview <span aria-hidden="true">→</span></Link>
+                  <Link className="overview-link" href={`/beasiswa/${item.id}`}>{text("Lihat overview", "View overview")} <span aria-hidden="true">→</span></Link>
                 </article>
               ))}
             </div>
           ) : (
             <div className="glass-card home-empty">
-              <h3>Belum ada beasiswa yang cocok</h3>
-              <p>Coba kata kunci yang lebih umum atau pilih bidang lain.</p>
-              <button className="clear-button" type="button" onClick={() => { setQuery(""); setField(fields[0]); }}>Hapus pencarian</button>
+              <h3>{text("Belum ada beasiswa yang cocok", "No matching scholarships")}</h3>
+              <p>{text("Coba kata kunci yang lebih umum atau pilih bidang lain.", "Try a broader keyword or choose another field.")}</p>
+              <button className="clear-button" type="button" onClick={() => { setQuery(""); setField(fields[0]); }}>{text("Hapus pencarian", "Clear search")}</button>
             </div>
           )}
         </section>
 
         <footer className="home-footer">
-          <p>Ruang Asa membantu menemukan sumber informasi. Kami tidak memungut biaya pendaftaran dan tidak menjamin penerimaan beasiswa.</p>
+          <p>{text("Ruang Asa membantu menemukan sumber informasi. Kami tidak memungut biaya pendaftaran dan tidak menjamin penerimaan beasiswa.", "Ruang Asa helps you find information sources. We do not charge application fees or guarantee scholarship acceptance.")}</p>
         </footer>
       </section>
 
-      <aside className="mentor-rail" aria-label="Informasi mentor">
-        <Link className="mentor-empty" href="/mentor" aria-label="Buka halaman Mentor"><Icon name="chat" /><span>Belum ada</span></Link>
-        <Link className="mentor-chat" href="/mentor" aria-label="Lihat mentor"><Icon name="mentor" /></Link>
-        <Link className="mentor-add" href="/mentor" aria-label="Buka halaman Mentor"><Icon name="plus" /></Link>
+      <aside className="mentor-rail" aria-label={text("Informasi mentor", "Mentor information")}>
+        <Link className="mentor-empty" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="chat" /><span>{text("Belum ada", "None available")}</span></Link>
+        <Link className="mentor-chat" href="/mentor" aria-label={text("Lihat mentor", "View mentors")}><Icon name="mentor" /></Link>
+        <Link className="mentor-add" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="plus" /></Link>
       </aside>
 
-      <nav className="bottom-nav" aria-label="Navigasi utama ponsel">
-        <Link className="active" href="/" aria-label="Beranda" aria-current="page"><Icon name="home" /><span>Beranda</span></Link>
-        <Link href="/mentor" aria-label="Mentor"><Icon name="mentor" /><span>Mentor</span></Link>
-        <Link href="/kamus" aria-label="Kamus"><Icon name="book" /><span>Kamus</span></Link>
-        <Link href="/dasbor" aria-label="Dasbor"><Icon name="grid" /><span>Dasbor</span></Link>
+      <nav className="bottom-nav" aria-label={text("Navigasi utama ponsel", "Mobile navigation")}>
+        <Link className="active" href="/" aria-label={text("Beranda", "Home")} aria-current="page"><Icon name="home" /><span>{text("Beranda", "Home")}</span></Link>
+        <Link href="/mentor" aria-label={text("Mentor", "Mentor")}><Icon name="mentor" /><span>{text("Mentor", "Mentor")}</span></Link>
+        <Link href="/kamus" aria-label={text("Kamus", "Glossary")}><Icon name="book" /><span>{text("Kamus", "Glossary")}</span></Link>
+        <Link href="/dasbor" aria-label={text("Dasbor", "Dashboard")}><Icon name="grid" /><span>{text("Dasbor", "Dashboard")}</span></Link>
+        <Link href="/pengaturan" aria-label={text("Pengaturan", "Settings")}><Icon name="settings" /><span>{text("Pengaturan", "Settings")}</span></Link>
       </nav>
       <ScholarshipChatbot />
     </main>

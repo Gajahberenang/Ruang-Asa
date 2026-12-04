@@ -1136,6 +1136,109 @@ footer p {
   font-size: 1.05rem;
 }
 
+.feature-shell .rail-nav {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.feature-shell .rail-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.settings-card {
+  min-width: 0;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 26px);
+}
+
+.settings-card h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+}
+
+.settings-card > div:first-child > p:last-child {
+  margin: 8px 0 0;
+  color: var(--dashboard-muted);
+}
+
+.settings-card .eyebrow {
+  margin: 0 0 8px;
+  color: var(--dashboard-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.settings-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-choice button,
+.settings-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--dashboard-ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.settings-choice button:hover,
+.settings-link:hover {
+  border-color: var(--dashboard-accent);
+  transform: translateY(-2px);
+}
+
+.settings-choice button.selected {
+  border-color: var(--dashboard-accent);
+  background: var(--dashboard-accent);
+  color: #fff;
+}
+
+.settings-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--dashboard-muted);
+  font-weight: 800;
+}
+
+.settings-profile {
+  grid-column: 1 / -1;
+  min-height: 140px;
+  flex-direction: row;
+  align-items: center;
+}
+
+.settings-error {
+  margin: 0;
+  color: var(--dashboard-muted);
+}
+
 .chat-header p {
   margin: 2px 0 0;
   color: var(--muted);
@@ -4008,4 +4111,590 @@ html[data-high-contrast="true"] .auth-card .auth-button {
 html[data-high-contrast="true"] .auth-card .auth-text-button,
 html[data-high-contrast="true"] .auth-card .auth-back {
   color: #ff0;
+}
+
+.feature-shell {
+  --accent: var(--dashboard-accent);
+  --teal: var(--dashboard-accent);
+  --teal-dark: var(--dashboard-accent-hover);
+  --ink: var(--dashboard-ink);
+  --muted: var(--dashboard-muted);
+  --line: var(--dashboard-border);
+  --surface: var(--dashboard-glass);
+  --night: rgb(0 0 0 / 18%);
+  --button-ink: #fff;
+
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.feature-content {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+
+.feature-topline {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.feature-page-title {
+  gap: 4px;
+}
+
+.feature-page-title > span {
+  color: var(--dashboard-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.feature-page-title > strong {
+  font-size: 1.05rem;
+}
+
+.feature-main {
+  display: grid;
+  gap: 18px;
+  max-width: 1080px;
+  margin: 8px auto 0;
+  padding-bottom: 48px;
+}
+
+.feature-hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 5vw, 52px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 20%, rgb(229 56 74 / 22%), transparent 36%),
+    linear-gradient(130deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%));
+}
+
+.feature-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 25%) 0.7px, transparent 0.8px);
+  background-position: right center;
+  background-size: 14px 14px;
+  content: "";
+  opacity: 0.16;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+}
+
+.feature-hero .eyebrow {
+  color: var(--dashboard-accent);
+}
+
+.feature-hero h1 {
+  max-width: 820px;
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 850;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.feature-hero > p:last-child {
+  max-width: 640px;
+  margin: 16px 0 0;
+  color: var(--dashboard-muted);
+  font-size: clamp(1rem, 2vw, 1.12rem);
+}
+
+.feature-footer {
+  padding: 16px 4px 28px;
+  border-top: 1px solid var(--dashboard-border);
+  color: var(--dashboard-muted);
+  font-size: 0.88rem;
+}
+
+.feature-footer p {
+  margin: 0;
+}
+
+.feature-section-heading {
+  align-items: end;
+}
+
+.feature-section-heading .eyebrow {
+  margin: 0 0 6px;
+  color: var(--dashboard-accent);
+}
+
+.feature-shell .glossary-section {
+  padding-bottom: 10px;
+}
+
+.feature-shell .glossary-section .section-heading h2 {
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .glossary-home-link {
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .glossary-search,
+.feature-shell .glossary-card,
+.feature-shell .glossary-empty {
+  border: 1px solid var(--dashboard-border);
+  border-radius: 18px;
+  background: var(--dashboard-glass);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 14%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.feature-shell .glossary-search {
+  margin: 14px 0;
+}
+
+.feature-shell .glossary-search input {
+  min-height: 48px;
+  border-color: var(--dashboard-border);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 18%);
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .glossary-search input::placeholder {
+  color: var(--dashboard-muted);
+}
+
+.feature-shell .glossary-card {
+  padding: 22px;
+}
+
+.feature-shell .glossary-category {
+  border-radius: 999px;
+  background: rgb(229 56 74 / 16%);
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .glossary-card h3 {
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .glossary-card p,
+.feature-shell .glossary-count,
+.feature-shell .glossary-empty p {
+  color: var(--dashboard-muted);
+}
+
+.feature-shell .glossary-empty button,
+.feature-shell .roadmap-action,
+.feature-shell .official-source-button {
+  border-color: var(--dashboard-accent);
+  border-radius: 999px;
+  background: var(--dashboard-accent);
+  color: #fff;
+}
+
+.feature-shell .glossary-empty button:hover,
+.feature-shell .roadmap-action:hover,
+.feature-shell .official-source-button:hover {
+  border-color: var(--dashboard-accent-hover);
+  background: var(--dashboard-accent-hover);
+  color: #fff;
+}
+
+.feature-shell .roadmap-dashboard-card,
+.feature-shell .roadmap-section {
+  width: 100%;
+  margin: 0;
+  border-color: var(--dashboard-border);
+  border-radius: 22px;
+  background: var(--dashboard-glass);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.feature-shell .roadmap-checklist,
+.feature-shell .roadmap-controls,
+.feature-shell .roadmap-summary,
+.feature-shell .roadmap-warning,
+.feature-shell .roadmap-expired,
+.feature-shell .roadmap-congrats,
+.feature-shell .roadmap-step-card,
+.feature-shell .roadmap-dashboard-card li {
+  border-color: var(--dashboard-border);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 12%);
+}
+
+.feature-shell .roadmap-control input,
+.feature-shell .roadmap-control select {
+  border-color: var(--dashboard-border);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 18%);
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .roadmap-dashboard-card li button {
+  border-color: var(--dashboard-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--dashboard-ink);
+}
+
+.feature-shell .roadmap-dashboard-card li button:hover {
+  border-color: var(--dashboard-accent);
+  color: var(--dashboard-accent);
+}
+
+.feature-shell .roadmap-warning,
+.feature-shell .roadmap-warning h3,
+.feature-shell .roadmap-warning p,
+.feature-shell .roadmap-compressed {
+  color: #ffd5a1;
+}
+
+.feature-shell .roadmap-warning {
+  border-left-color: #ffca7a;
+}
+
+.feature-scholarship-detail {
+  width: 100%;
+  margin: 0;
+  border-color: var(--dashboard-border);
+  border-radius: 22px;
+  background: var(--dashboard-glass);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.feature-scholarship-detail h1,
+.feature-scholarship-detail .detail-section h2 {
+  color: var(--dashboard-ink);
+}
+
+.feature-scholarship-detail .detail-description,
+.feature-scholarship-detail .detail-note {
+  color: var(--dashboard-muted);
+}
+
+.feature-scholarship-detail .detail-back,
+.feature-scholarship-detail .detail-eyebrow,
+.feature-scholarship-detail .official-source-button {
+  color: var(--dashboard-accent);
+}
+
+.feature-scholarship-detail .official-source-button {
+  color: #fff;
+}
+
+.feature-shell .badge,
+.feature-shell .field-tag {
+  border-color: var(--dashboard-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--dashboard-ink);
+}
+
+html[data-theme="light"] .feature-hero {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgb(229 56 74 / 14%), transparent 36%),
+    rgb(255 255 255 / 72%);
+}
+
+html[data-theme="light"] .feature-shell .glossary-search input,
+html[data-theme="light"] .feature-shell .roadmap-control input,
+html[data-theme="light"] .feature-shell .roadmap-control select {
+  background: rgb(255 255 255 / 72%);
+}
+
+html[data-theme="light"] .feature-shell .roadmap-checklist,
+html[data-theme="light"] .feature-shell .roadmap-controls,
+html[data-theme="light"] .feature-shell .roadmap-summary,
+html[data-theme="light"] .feature-shell .roadmap-warning,
+html[data-theme="light"] .feature-shell .roadmap-expired,
+html[data-theme="light"] .feature-shell .roadmap-congrats,
+html[data-theme="light"] .feature-shell .roadmap-step-card,
+html[data-theme="light"] .feature-shell .roadmap-dashboard-card li {
+  background: rgb(255 255 255 / 58%);
+}
+
+html[data-high-contrast="true"] .feature-shell {
+  --button-ink: #000;
+}
+
+html[data-high-contrast="true"] .feature-shell .feature-hero,
+html[data-high-contrast="true"] .feature-shell .glossary-search,
+html[data-high-contrast="true"] .feature-shell .glossary-card,
+html[data-high-contrast="true"] .feature-shell .glossary-empty,
+html[data-high-contrast="true"] .feature-shell .scholarship-detail,
+html[data-high-contrast="true"] .feature-shell .roadmap-section,
+html[data-high-contrast="true"] .feature-shell .roadmap-dashboard-card,
+html[data-high-contrast="true"] .feature-shell .roadmap-checklist,
+html[data-high-contrast="true"] .feature-shell .roadmap-controls,
+html[data-high-contrast="true"] .feature-shell .roadmap-summary,
+html[data-high-contrast="true"] .feature-shell .roadmap-warning,
+html[data-high-contrast="true"] .feature-shell .roadmap-expired,
+html[data-high-contrast="true"] .feature-shell .roadmap-congrats,
+html[data-high-contrast="true"] .feature-shell .roadmap-step-card,
+html[data-high-contrast="true"] .feature-shell .roadmap-dashboard-card li,
+html[data-high-contrast="true"] .feature-shell .roadmap-control input,
+html[data-high-contrast="true"] .feature-shell .roadmap-control select,
+html[data-high-contrast="true"] .feature-shell .glossary-search input {
+  border-color: #fff;
+  background: #000;
+  color: #fff;
+  backdrop-filter: none;
+}
+
+html[data-high-contrast="true"] .feature-shell .glossary-empty button,
+html[data-high-contrast="true"] .feature-shell .roadmap-action,
+html[data-high-contrast="true"] .feature-shell .official-source-button {
+  border-color: #ff0;
+  background: #ff0;
+  color: #000;
+}
+
+html[data-high-contrast="true"] .feature-shell .roadmap-warning,
+html[data-high-contrast="true"] .feature-shell .roadmap-warning h3,
+html[data-high-contrast="true"] .feature-shell .roadmap-warning p,
+html[data-high-contrast="true"] .feature-shell .roadmap-compressed {
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .dashboard-shell .bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .feature-shell .bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .feature-topline {
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .feature-page-title > strong {
+    font-size: 0.94rem;
+  }
+
+  .feature-main {
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .feature-hero {
+    padding: 24px 20px;
+  }
+
+  .feature-hero h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .feature-section-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .feature-shell .glossary-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-shell .glossary-search label {
+    grid-column: auto;
+  }
+
+  .feature-shell .glossary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-profile {
+    grid-column: auto;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .settings-choice button,
+  .settings-link {
+    flex: 1;
+  }
+
+  .feature-shell .roadmap-heading,
+  .feature-shell .roadmap-dashboard-card li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .feature-shell .roadmap-heading .roadmap-action,
+  .feature-shell .roadmap-dashboard-card li button {
+    width: 100%;
+  }
+
+  .feature-footer {
+    padding-bottom: 16px;
+  }
+}
+
+@keyframes feature-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes feature-rail-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes feature-glow-enter {
+  from { opacity: 0; }
+  to { opacity: 0.16; }
+}
+
+@keyframes feature-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feature-shell .rail {
+  animation: feature-rail-enter 420ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.feature-shell .feature-topline {
+  animation: feature-enter 420ms 40ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.feature-shell .feature-main > * {
+  animation: feature-enter 500ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.feature-shell .feature-main > *:nth-child(2) { animation-delay: 80ms; }
+.feature-shell .feature-main > *:nth-child(3) { animation-delay: 140ms; }
+
+.feature-shell .feature-hero::after {
+  animation: feature-glow-enter 800ms 180ms ease-out both;
+}
+
+.feature-shell .glossary-grid > .glossary-card,
+.feature-shell .roadmap-checklist li,
+.feature-shell .roadmap-timeline > .roadmap-step {
+  animation: feature-enter 420ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.feature-shell .glossary-grid > :nth-child(2),
+.feature-shell .roadmap-checklist li:nth-child(2),
+.feature-shell .roadmap-timeline > :nth-child(2) { animation-delay: 50ms; }
+
+.feature-shell .glossary-grid > :nth-child(3),
+.feature-shell .roadmap-checklist li:nth-child(3),
+.feature-shell .roadmap-timeline > :nth-child(3) { animation-delay: 100ms; }
+
+.feature-shell .glossary-grid > :nth-child(4),
+.feature-shell .roadmap-checklist li:nth-child(4),
+.feature-shell .roadmap-timeline > :nth-child(4) { animation-delay: 150ms; }
+
+.feature-shell .glossary-grid > :nth-child(5),
+.feature-shell .roadmap-checklist li:nth-child(5),
+.feature-shell .roadmap-timeline > :nth-child(5) { animation-delay: 200ms; }
+
+.feature-shell .glossary-grid > :nth-child(6),
+.feature-shell .roadmap-timeline > :nth-child(6) { animation-delay: 250ms; }
+
+.feature-shell .glossary-grid > :nth-child(7),
+.feature-shell .roadmap-timeline > :nth-child(7) { animation-delay: 300ms; }
+
+.feature-shell .glossary-grid > :nth-child(8),
+.feature-shell .roadmap-timeline > :nth-child(8) { animation-delay: 350ms; }
+
+.feature-shell .rail-button,
+.feature-shell .rail-add,
+.feature-shell .bottom-nav a,
+.feature-shell .glossary-card,
+.feature-shell .roadmap-step-card,
+.feature-shell .roadmap-action,
+.feature-shell .glossary-empty button,
+.feature-shell .official-source-button,
+.feature-shell .roadmap-dashboard-card li button,
+.feature-shell .roadmap-progress-bar span {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease,
+    width 500ms cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+.feature-shell .rail-button:hover,
+.feature-shell .rail-add:hover,
+.feature-shell .glossary-card:hover,
+.feature-shell .roadmap-step-card:hover {
+  transform: translateY(-3px);
+}
+
+.feature-shell .rail-button:active,
+.feature-shell .rail-add:active,
+.feature-shell .bottom-nav a:active,
+.feature-shell .roadmap-action:active,
+.feature-shell .glossary-empty button:active,
+.feature-shell .official-source-button:active {
+  transform: scale(0.97);
+}
+
+.feature-shell .rail-button:focus-visible,
+.feature-shell .rail-add:focus-visible,
+.feature-shell .bottom-nav a:focus-visible {
+  transform: scale(1.05);
+}
+
+.feature-shell .glossary-search input,
+.feature-shell .roadmap-control input,
+.feature-shell .roadmap-control select {
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.feature-shell .glossary-search input:focus,
+.feature-shell .roadmap-control input:focus,
+.feature-shell .roadmap-control select:focus {
+  border-color: var(--dashboard-accent);
+  box-shadow: 0 0 0 3px rgb(229 56 74 / 18%);
+}
+
+.feature-shell .roadmap-toast,
+.feature-shell .account-dialog-backdrop {
+  animation: feature-toast-enter 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-shell *,
+  .feature-shell *::before,
+  .feature-shell *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
