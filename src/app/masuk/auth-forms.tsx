@@ -33,9 +33,6 @@ export default function AuthForms() {
   const [tab, setTab] = useState<Tab>("masuk");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [nickname, setNickname] = useState("");
-  const [major, setMajor] = useState("");
-  const [semester, setSemester] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -129,10 +126,6 @@ export default function AuthForms() {
       setPasswordError("Kata sandi minimal 8 karakter.");
       return;
     }
-    if (semester && (!Number.isInteger(Number(semester)) || Number(semester) < 1 || Number(semester) > 20)) {
-      setMessage("Semester opsional harus berupa angka 1 sampai 20.");
-      return;
-    }
     if (!supabase) {
       showToast("Tidak bisa terhubung. Datamu aman di HP ini.");
       return;
@@ -152,11 +145,6 @@ export default function AuthForms() {
       password,
       options: {
         emailRedirectTo: callback.toString(),
-        data: {
-          ...(nickname.trim() ? { nama: nickname.trim() } : {}),
-          ...(major.trim() ? { jurusan: major.trim() } : {}),
-          ...(semester ? { semester: Number(semester) } : {}),
-        },
       },
     });
     setBusy(false);
@@ -228,8 +216,13 @@ export default function AuthForms() {
       <section className="verification-card" aria-labelledby="verification-title">
         <h2 id="verification-title">Cek emailmu</h2>
         <p>
-          Tautan verifikasi sudah dikirim ke <strong>{registeredEmail}</strong>.
-          Buka email tersebut untuk mengaktifkan akun.
+          Jika alamat email valid, tautan verifikasi akan dikirim ke{" "}
+          <strong>{registeredEmail}</strong>. Buka tautan tersebut untuk
+          mengaktifkan akun.
+        </p>
+        <p className="privacy-copy">
+          Email belum masuk? Periksa folder spam. Jika belum ada, pastikan
+          konfirmasi email dan SMTP diatur pada pengaturan Auth proyek Supabase.
         </p>
         <button
           className="auth-button"
@@ -358,44 +351,16 @@ export default function AuthForms() {
             <p id="register-password-error" className="auth-field-error" aria-live="polite">
               {passwordError}
             </p>
-            <label htmlFor="register-nickname">Nama panggilan (opsional)</label>
-            <input
-              id="register-nickname"
-              type="text"
-              autoComplete="nickname"
-              maxLength={60}
-              value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-            />
-            <label htmlFor="register-major">Jurusan (opsional)</label>
-            <input
-              id="register-major"
-              type="text"
-              autoComplete="organization-title"
-              maxLength={100}
-              value={major}
-              onChange={(event) => setMajor(event.target.value)}
-            />
-            <label htmlFor="register-semester">Semester (opsional)</label>
-            <input
-              id="register-semester"
-              type="number"
-              min={1}
-              max={20}
-              value={semester}
-              onChange={(event) => setSemester(event.target.value)}
-            />
             {message && <p className="auth-live" aria-live="polite">{message}</p>}
             <button className="auth-button" type="submit" disabled={busy}>
               {busy ? "Membuat akun..." : "Buat akun"}
             </button>
           </form>
           <p className="privacy-copy">
-            Email, profil opsional, progres, dan booking disimpan di Supabase;
-            kata sandi dikelola oleh Supabase. Data dipakai untuk sinkron
-            progres dan mengelola sesi mentor. Profil dan progres hanya dapat
-            dibuka akunmu; slot terisi hanya menampilkan mentor dan waktu, bukan
-            identitas pemesan. Kamu bisa menghapus data akun dari halaman Profil.
+            Email, progres, dan booking disimpan di Supabase; kata sandi
+            dikelola oleh Supabase. Profil dapat dilengkapi setelah masuk dari
+            halaman Profil. Data dipakai untuk sinkron progres dan mengelola
+            sesi mentor. Kamu bisa menghapus data akun dari halaman Profil.
           </p>
         </section>
       )}

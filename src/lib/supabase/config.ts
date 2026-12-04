@@ -6,7 +6,7 @@ export function getSupabaseConfig() {
 
   if (!url || !publishableKey) {
     throw new Error(
-      "Set SUPABASE_URL and SUPABASE_ANON_KEY in .env.local.",
+      "Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY) in .env.local.",
     );
   }
 

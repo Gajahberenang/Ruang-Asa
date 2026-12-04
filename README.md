@@ -75,16 +75,18 @@ npm run start
 
 1. Buat proyek di [Supabase](https://supabase.com/).
 2. Jalankan seluruh isi `schema.sql` pada **Dashboard → SQL Editor → New query**.
-3. Pada **Authentication → Providers**, aktifkan autentikasi Email dan konfirmasi email.
+3. Pada pengaturan **Authentication**, aktifkan provider Email dan konfirmasi email.
 4. Tambahkan URL callback lokal `http://localhost:3000/auth/callback` dan URL produksi ke daftar redirect yang diizinkan.
 5. Salin `.env.example` menjadi `.env.local`, lalu isi:
 
 ```env
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-Gunakan hanya anon/publishable key. Jangan pernah menyimpan service role key di kode atau variabel `NEXT_PUBLIC_*` aplikasi.
+`SUPABASE_ANON_KEY` lama juga masih didukung. Gunakan hanya publishable/anon key pada aplikasi browser; jangan pernah menaruh `SUPABASE_SECRET_KEY` atau service role key di kode maupun variabel `NEXT_PUBLIC_*`. `@supabase/server` dan JWKS URL tidak diperlukan untuk pengiriman email verifikasi dari alur pendaftaran ini.
+
+Jika email verifikasi tidak sampai, periksa folder spam, status konfirmasi Email, URL redirect, dan template email pada pengaturan Auth. Untuk pengiriman yang andal, atur SMTP khusus dan alamat pengirim yang sudah diverifikasi di pengaturan SMTP Supabase; email dikirim oleh layanan Auth Supabase, bukan oleh package server aplikasi.
 
 ## Struktur Informasi
 

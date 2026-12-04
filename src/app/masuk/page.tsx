@@ -7,9 +7,7 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="account-title">
-        <div className="account-page-tools">
-          <AccessibilityControls />
-        </div>
+        <AccessibilityControls showControl={false} />
         <Link className="brand" href="/" aria-label="Ruang Asa, beranda">
           <Image
             className="brand-mark"

@@ -10,7 +10,11 @@ function applySettings(settings: Settings) {
   document.documentElement.dataset.largeText = String(settings.largeText);
 }
 
-export default function AccessibilityControls() {
+export default function AccessibilityControls({
+  showControl = true,
+}: {
+  showControl?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>({ contrast: false, largeText: false });
 
@@ -57,17 +61,19 @@ export default function AccessibilityControls() {
 
   return (
     <div className="accessibility-controls">
-      <button
-        className="accessibility-trigger"
-        type="button"
-        aria-label="Aksesibilitas: ukuran huruf dan kontras"
-        aria-expanded={open}
-        aria-controls="accessibility-options"
-        onClick={() => setOpen((value) => !value)}
-      >
-        A+
-      </button>
-      {open && (
+      {showControl && (
+        <button
+          className="accessibility-trigger"
+          type="button"
+          aria-label="Aksesibilitas: ukuran huruf dan kontras"
+          aria-expanded={open}
+          aria-controls="accessibility-options"
+          onClick={() => setOpen((value) => !value)}
+        >
+          A+
+        </button>
+      )}
+      {showControl && open && (
         <div className="accessibility-options" id="accessibility-options">
           <button
             type="button"
