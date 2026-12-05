@@ -1133,7 +1133,7 @@ footer p {
 .chat-panel {
   display: grid;
   width: min(390px, calc(100vw - 28px));
-  height: min(620px, calc(100dvh - 100px));
+  height: min(620px, calc(100dvh - 190px));
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   margin-bottom: 12px;
   overflow: hidden;
@@ -1455,7 +1455,7 @@ footer p {
   }
 
   .chat-panel {
-    height: min(620px, calc(100dvh - 90px));
+    height: min(620px, calc(100dvh - 160px));
   }
 
   .login-link {
@@ -2108,12 +2108,13 @@ footer p {
 .rail {
   position: sticky;
   top: 18px;
-  height: calc(100vh - 36px);
-  border-radius: 32px;
+  align-self: start;
+  max-height: calc(100vh - 36px);
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16px 8px 10px;
+  padding: 12px 8px;
   margin-left: 18px;
 }
 
@@ -2129,12 +2130,13 @@ footer p {
 }
 
 .rail-nav {
-  margin-top: 20px;
+  margin-top: 12px;
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .rail-button,
@@ -2159,7 +2161,7 @@ footer p {
 }
 
 .rail-add {
-  margin-top: auto;
+  margin-top: 12px;
   background: var(--dashboard-accent);
   color: #fff;
   border-radius: 14px;
@@ -2837,13 +2839,13 @@ footer p {
 .mentor-rail {
   position: sticky;
   top: 18px;
-  height: calc(100vh - 36px);
-  border-radius: 32px;
+  align-self: start;
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 10px 7px;
+  gap: 6px;
+  padding: 8px 7px;
 }
 .mentor-avatar,
 .mentor-empty,
@@ -2893,7 +2895,7 @@ footer p {
 }
 .mentor-chat,
 .mentor-add {
-  margin-top: auto;
+  margin-top: 0;
   color: var(--dashboard-muted);
 }
 .mentor-add {
@@ -3612,6 +3614,9 @@ html[data-high-contrast="true"] .dashboard-shell .bottom-nav {
   .home-shell .scholarship-chat {
     right: 14px;
     bottom: 84px;
+  }
+  .home-shell .chat-panel {
+    height: min(620px, max(320px, calc(100dvh - 340px)));
   }
   .home-shell .dashboard-search {
     grid-column: 1 / -1;
@@ -5170,4 +5175,151 @@ html[data-scrolled="true"] .dashboard-topline {
 }
 html[data-scrolled="true"] .dashboard-topline::before {
   opacity: 1;
+}
+
+/* ===== Beranda & Dasbor: navbar atas selebar layar + bagian peluang selebar penuh ===== */
+@media (min-width: 768px) {
+  /* Navbar atas membentang kiri-kanan, rail kiri/kanan turun ke bawahnya */
+  .dashboard-shell:not(.feature-shell) {
+    gap: 0 12px;
+    align-content: start;
+  }
+  .dashboard-shell:not(.feature-shell) .dashboard-content {
+    display: contents;
+  }
+  .dashboard-shell:not(.feature-shell) .dashboard-topline {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0 0 12px 18px;
+  }
+  .dashboard-shell:not(.feature-shell) .dashboard-grid {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .dashboard-shell:not(.feature-shell) .home-directory {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .dashboard-shell:not(.feature-shell) .home-footer {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .dashboard-shell:not(.feature-shell) .rail {
+    grid-column: 1;
+    grid-row: 2 / span 6;
+    top: 78px;
+    max-height: calc(100vh - 94px);
+  }
+  .dashboard-shell:not(.feature-shell) .mentor-rail {
+    grid-column: 3;
+    grid-row: 2 / span 6;
+    top: 78px;
+  }
+
+  /* Beranda: "Peluang Pilihan" dan info gratis selebar area konten, bukan setengah */
+  .home-grid .dashboard-main {
+    display: contents;
+  }
+  .home-grid .home-featured {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .home-grid .roadmap-dashboard-card {
+    grid-column: 1;
+    grid-row: 2;
+    width: auto;
+    margin: 0;
+  }
+  .home-grid .dashboard-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .home-grid .opportunity-section {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 0;
+  }
+  .home-grid .home-warning {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 0;
+  }
+}
+
+/* ===== Navbar kiri lebih lebar ===== */
+@media (min-width: 1024px) {
+  .dashboard-shell:not(.feature-shell) {
+    grid-template-columns: 90px minmax(0, 1fr) 64px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dashboard-shell:not(.feature-shell) {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .dashboard-shell:not(.feature-shell) .rail {
+    padding: 14px 10px;
+  }
+}
+
+.rail .rail-nav {
+  margin-top: 0;
+}
+
+.dashboard-shell:not(.home-shell) .scholarship-artwork {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+.dashboard-shell:not(.home-shell) .featured-art .scholarship-artwork {
+  position: absolute;
+  inset: 0;
+}
+.dashboard-shell:not(.home-shell) .opportunity-art::after {
+  display: none;
+}
+
+/* ===== Samakan layout halaman lain dengan Beranda ===== */
+@media (min-width: 768px) {
+  .dashboard-shell.feature-shell {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 0 12px;
+    align-content: start;
+  }
+
+  .feature-shell .feature-content {
+    display: contents;
+  }
+
+  /* Navbar atas mentok kiri-kanan */
+  .feature-shell .feature-topline {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: auto;
+    margin: 0 0 12px 18px;
+  }
+
+  /* Sidebar di bawah navbar, lebarnya sama dengan Beranda */
+  .dashboard-shell.feature-shell .rail {
+    grid-column: 1;
+    grid-row: 2;
+    top: 78px;
+    max-height: calc(100vh - 94px);
+    margin-left: 18px;
+    padding: 14px 10px;
+  }
+
+  /* Isi halaman selebar area yang tersedia */
+  .feature-shell .feature-main {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    align-content: start;
+  }
 }

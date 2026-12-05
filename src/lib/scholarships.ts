@@ -203,7 +203,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["kepemimpinan", "pengembangan diri", "kampus mitra"],
-    sourceUrl: "https://www.tanotofoundation.org/id/teladan/",
+    sourceUrl: "https://www.tanotofoundation.org/teladan-2027/",
     dl: "2027-03-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pastikan identitas sesuai dengan data kampus." },
@@ -223,7 +223,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Pertanian dan Lingkungan", "Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["lingkungan", "energi", "aksi sosial", "keberlanjutan"],
-    sourceUrl: "https://beasiswa.pertaminafoundation.org/",
+    sourceUrl: "https://pertaminafoundation.org/",
     dl: "2027-05-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pastikan semua sisi dokumen terlihat jelas." },

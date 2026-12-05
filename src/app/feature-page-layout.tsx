@@ -121,9 +121,6 @@ export default function FeaturePageLayout({
   return (
     <main className="dashboard-shell feature-shell">
       <aside className="rail" aria-label={english ? "Main navigation" : "Navigasi utama"}>
-        <Link className="rail-logo" href="/" aria-label="Ruang Asa, beranda">
-          {"//"}
-        </Link>
         <nav className="rail-nav">
           {navigation.map((item) => {
             const active = item.id === activePage;

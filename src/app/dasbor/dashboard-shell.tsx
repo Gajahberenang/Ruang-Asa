@@ -9,6 +9,7 @@ import { PROGRESS_EVENT, readProgressState, writeProgressState, type ProgressSta
 import { scholarships, type Scholarship } from "@/lib/scholarships";
 import { mentorSlots } from "@/lib/mentor-slots";
 import { useLanguage } from "@/app/language-provider";
+import { ScholarshipArtwork } from "@/app/scholarship-artwork";
 
 type IconName = "home" | "mentor" | "book" | "road" | "grid" | "settings" | "plus" | "search" | "chat" | "arrow" | "file" | "clock" | "calendar" | "bookmark";
 
@@ -118,9 +119,8 @@ export default function DashboardShell() {
       : searched;
   }, [ranked, query, tab, state]);
 
-  const banner = visible[0] || ranked[0];
-  const bannerScore = matchScore(banner, state, profile?.jurusan || "");
-  const recommendations = ranked.filter((item) => item.id !== banner.id).slice(0, 3);
+
+  const recommendations = ranked.slice(0, 3);
   const deadlineItems = ranked.filter((item) => state.plans[item.id] && !hidden.includes(item.id));
 
   const planned = ranked.filter((item) => state.plans[item.id]);
@@ -162,7 +162,6 @@ export default function DashboardShell() {
   return (
     <main className="dashboard-shell">
       <aside className="rail" aria-label={text("Navigasi utama", "Main navigation")}>
-        <Link className="rail-logo" href="/" aria-label={text("Ruang Asa, beranda", "Ruang Asa, home")}>{"//"}</Link>
         <nav className="rail-nav">
           <Link className="rail-button" href="/" aria-label={text("Beranda", "Home")} title={text("Beranda", "Home")}><Icon name="home" /></Link>
           <Link className="rail-button" href="/mentor" aria-label={text("Mentor", "Mentor")} title={text("Mentor", "Mentor")}><Icon name="mentor" /></Link>
@@ -171,7 +170,7 @@ export default function DashboardShell() {
           <Link className="rail-button active" href="/dasbor" aria-label={text("Dasbor", "Dashboard")} aria-current="page" title={text("Dasbor", "Dashboard")}><Icon name="grid" /></Link>
           <Link className="rail-button" href="/pengaturan" aria-label={text("Pengaturan", "Settings")} title={text("Pengaturan", "Settings")}><Icon name="settings" /></Link>
         </nav>
-        <Link className="rail-add" href="/" aria-label={text("Tambah peluang", "Find scholarships")} title={text("Tambah peluang", "Find scholarships")}><Icon name="plus" /></Link>
+        <Link className="rail-add" href="/" aria-label={text("Cari peluang", "Find scholarships")} title={text("Cari peluang", "Find scholarships")}><Icon name="search" /></Link>
       </aside>
 
       <section className="dashboard-content">
@@ -195,23 +194,13 @@ export default function DashboardShell() {
         <div className="dashboard-grid">
           <div className="dashboard-main">
             <article className="glass-card featured-card">
-              <div className="featured-copy">
-                <div className="featured-badges">
-                  <span className="popular-badge">{text("Populer", "Popular")}</span>
-                  <span>{categoryFor(banner)}</span>
-                  <span className="match-badge">{text("Cocok", "Match")} {bannerScore}%</span>
-                </div>
-                <h1>{banner.title}</h1>
-                <p>{banner.description}</p>
-                <div className="featured-registration">
-                  <div className="avatar-stack" aria-hidden="true"><span>AS</span><span>RZ</span><span>DN</span></div>
-                  <span>+53 {text("mahasiswa mendaftar", "students applied")}</span>
-                </div>
-                <Link className="featured-detail" href={`/beasiswa/${banner.id}`}>{text("Lihat detail", "View details")}</Link>
-              </div>
-              <div className="featured-art" aria-hidden="true"><span>{banner.title.slice(0, 1)}</span></div>
-              <div className="carousel-dots" aria-label={text("Peluang unggulan", "Featured opportunities")}><i /><i className="active" /><i /></div>
-            </article>
+  <div className="featured-copy">
+    <h1>{text("Dasbor Saya", "My Dashboard")}</h1>
+    <p>{text("Pantau peluang, tenggat, dan berkas beasiswamu di sini.", "Track your scholarship opportunities, deadlines, and documents here.")}</p>
+    <Link className="featured-detail" href="/">{text("Cari beasiswa", "Find scholarships")}</Link>
+  </div>
+  <div className="featured-art"><ScholarshipArtwork item={scholarships[0]} /></div>
+</article>
 
             <section className="opportunity-section" aria-labelledby="new-opportunities-title">
               <div className="section-heading">
@@ -225,7 +214,7 @@ export default function DashboardShell() {
               <div className="opportunity-carousel" ref={carouselRef} tabIndex={0} aria-label={text("Daftar peluang baru", "New opportunities list")}>
                 {(visible.length ? visible : ranked).slice(0, 8).map((item, index) => (
                   <Link className="opportunity-card" href={`/beasiswa/${item.id}`} key={item.id}>
-                    <div className={`opportunity-art art-${index % 4}`} aria-hidden="true"><span>{item.title.slice(0, 1)}</span></div>
+                    <div className={`opportunity-art art-${index % 4}`}><ScholarshipArtwork item={item} /></div>
                     {index === 0 && <span className="card-bookmark" aria-label={text("Simpan peluang", "Save opportunity")}><Icon name="bookmark" size={16} /></span>}
                     <div className="opportunity-copy">
                       <span>{categoryFor(item)}</span>
@@ -303,13 +292,13 @@ export default function DashboardShell() {
         </div>
       </section>
 
-      <aside className="mentor-rail" aria-label={text("Mentor tersedia", "Available mentors")}>
+      <aside className="mentor-rail" aria-label={text("Mentor", "Mentors")}>
         {mentorSlots.length ? mentorSlots.map((mentor) => (
           <Link className="mentor-avatar" href={`/mentor?mentor=${encodeURIComponent(mentor.mentorId)}&slot=${encodeURIComponent(mentor.slot)}`} key={mentor.mentorId} aria-label={`${mentor.mentorName}, tersedia`}>
             <span>{initials(mentor.mentorName)}<i /></span>
             <small>{text("Tersedia", "Available")}</small>
           </Link>
-        )) : <Link className="mentor-empty" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="chat" /><span>{text("Belum ada", "None available")}</span></Link>}
+        )) : null}
         <Link className="mentor-chat" href="/mentor" aria-label={text("Buka chat mentor", "Open mentor chat")}><Icon name="chat" /></Link>
         <Link className="mentor-add" href="/mentor" aria-label={text("Tambahkan sesi mentor", "Add mentor session")}><Icon name="plus" /></Link>
       </aside>
