@@ -27,7 +27,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "Perguruan tinggi",
     keywords: ["bantuan biaya", "kurang mampu", "kuliah", "calon mahasiswa"],
-    sourceUrl: "https://kip-kuliah.kemdikbud.go.id/",
+    sourceUrl: "https://kip-kuliah.kemdiktisaintek.go.id/",
     dl: "2027-08-31",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Siapkan salinan yang jelas dan pastikan data keluarga terbaca." },
@@ -45,7 +45,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["bantuan biaya", "organisasi", "sosial", "kepemimpinan"],
-    sourceUrl: "https://www.baznas.go.id/",
+    sourceUrl: "https://beasiswa.baznas.go.id/",
     dl: "2027-07-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pastikan alamat dan nama sesuai dengan formulir pendaftaran." },
@@ -64,7 +64,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Ekonomi dan Bisnis", "Sains dan Teknologi"],
     level: "S1",
     keywords: ["ekonomi", "manajemen", "akuntansi", "GenBI"],
-    sourceUrl: "https://www.bi.go.id/",
+    sourceUrl: "https://www.generasibaruindonesia.com/beasiswa",
     dl: "2027-06-30",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pindai dokumen dengan pencahayaan baik dan simpan sebagai PDF." },
@@ -104,7 +104,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "S1, S2, atau S3",
     keywords: ["prestasi", "akademik", "pendidikan"],
-    sourceUrl: "https://beasiswaunggulan.kemdikbud.go.id/",
+    sourceUrl: "https://beasiswaunggulan.kemendikdasmen.go.id/",
     dl: "2027-07-31",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Cek kecocokan nama pada dokumen dengan identitas akademik." },
@@ -163,7 +163,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Pendidikan", "Terbuka untuk semua jurusan"],
     level: "Beragam jenjang",
     keywords: ["pendidikan", "guru", "studi lanjut"],
-    sourceUrl: "https://beasiswa.kemdikbud.go.id/",
+    sourceUrl: "https://beasiswa.kemendikdasmen.go.id/",
     dl: "2027-06-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Periksa kesesuaian data sebelum mengunggah." },
@@ -183,7 +183,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["bantuan biaya", "mahasiswa", "pengembangan diri"],
-    sourceUrl: "https://kse.or.id/",
+    sourceUrl: "https://kse.or.id/beasiswa/",
     dl: "2027-04-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Simpan salinan dalam format yang mudah diunggah." },
@@ -203,7 +203,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["kepemimpinan", "pengembangan diri", "kampus mitra"],
-    sourceUrl: "https://www.tanotofoundation.org/id/teladan/",
+    sourceUrl: "https://www.tanotofoundation.org/teladan-2027/",
     dl: "2027-03-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pastikan identitas sesuai dengan data kampus." },
@@ -223,7 +223,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Pertanian dan Lingkungan", "Terbuka untuk semua jurusan"],
     level: "S1",
     keywords: ["lingkungan", "energi", "aksi sosial", "keberlanjutan"],
-    sourceUrl: "https://beasiswa.pertaminafoundation.org/",
+    sourceUrl: "https://pertaminafoundation.org/",
     dl: "2027-05-15",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Pastikan semua sisi dokumen terlihat jelas." },
@@ -243,7 +243,7 @@ export const scholarships: Scholarship[] = [
     fields: ["Terbuka untuk semua jurusan"],
     level: "Mahasiswa (cek pengumuman)",
     keywords: ["Paragon", "bantuan pendidikan", "mahasiswa"],
-    sourceUrl: "https://www.instagram.com/paragoncorp/",
+    sourceUrl: "https://linktr.ee/ParagonCorpScholarshipProgram",
     dl: "2027-05-30",
     docs: [
       { n: "KTP dan KK", d: 1, tip: "Siapkan salinan digital yang jelas dan tidak terpotong." },

@@ -253,12 +253,11 @@ export default function Home() {
   }, [query, field]);
 
   const featured = items[0];
-  const recommendations = items.slice(1, 4);
+  const recommendations = items.slice(0, 3);
 
   return (
     <main className="dashboard-shell home-shell">
       <aside className="rail" aria-label="Navigasi utama">
-        <Link className="rail-logo" href="/" aria-label="Ruang Asa, beranda">{"//"}</Link>
         <nav className="rail-nav">
           <Link className="rail-button active" href="/" aria-label={text("Beranda", "Home")} aria-current="page" title={text("Beranda", "Home")}><Icon name="home" /></Link>
           <Link className="rail-button" href="/mentor" aria-label={text("Mentor", "Mentor")} title={text("Mentor", "Mentor")}><Icon name="mentor" /></Link>
@@ -267,7 +266,7 @@ export default function Home() {
           <Link className="rail-button" href="/dasbor" aria-label={text("Dasbor", "Dashboard")} title={text("Dasbor", "Dashboard")}><Icon name="grid" /></Link>
           <Link className="rail-button" href="/pengaturan" aria-label={text("Pengaturan", "Settings")} title={text("Pengaturan", "Settings")}><Icon name="settings" /></Link>
         </nav>
-        <a className="rail-add" href="#scholarship-query" aria-label={text("Cari peluang", "Find scholarships")} title={text("Cari peluang", "Find scholarships")}><Icon name="plus" /></a>
+        <a className="rail-add" href="#scholarship-query" aria-label={text("Cari peluang", "Find scholarships")} title={text("Cari peluang", "Find scholarships")}><Icon name="search" /></a>
       </aside>
 
       <section className="dashboard-content">
@@ -306,16 +305,9 @@ export default function Home() {
               {featured ? (
                 <>
                   <div className="featured-copy">
-                    <div className="featured-badges">
-                      <span className="popular-badge">{text("Pilihan", "Featured")}</span>
-                      <span>{categoryFor(featured, english)}</span>
-                    </div>
-                    <h1 id="hero-title">{featured.title}</h1>
-                    <p>{featured.description}</p>
-                    <div className="featured-registration">
-                      <span className="featured-provider">{featured.provider}</span>
-                    </div>
-                    <Link className="featured-detail" href={`/beasiswa/${featured.id}`}>{text("Lihat detail", "View details")}</Link>
+                    <h1 id="hero-title">Ruang Asa</h1>
+                    <p>{text("Temukan peluang beasiswa dan pendidikan yang sesuai untukmu.", "Find scholarships and education opportunities that suit you.")}</p>
+                    <a className="featured-detail" href="#new-opportunities-title">{text("Jelajahi beasiswa", "Explore scholarships")}</a>
                   </div>
                   <div className="featured-art"><ScholarshipArtwork item={featured} /></div>
                   <div className="carousel-dots" aria-hidden="true"><i /><i className="active" /><i /></div>
@@ -418,9 +410,8 @@ export default function Home() {
         </footer>
       </section>
 
-      <aside className="mentor-rail" aria-label={text("Informasi mentor", "Mentor information")}>
-        <Link className="mentor-empty" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="chat" /><span>{text("Belum ada", "None available")}</span></Link>
-        <Link className="mentor-chat" href="/mentor" aria-label={text("Lihat mentor", "View mentors")}><Icon name="mentor" /></Link>
+      <aside className="mentor-rail" aria-label={text("Mentor", "Mentors")}>
+        <Link className="mentor-chat" href="/mentor" aria-label={text("Buka chat mentor", "Open mentor chat")}><Icon name="chat" /></Link>
         <Link className="mentor-add" href="/mentor" aria-label={text("Buka halaman Mentor", "Open mentor page")}><Icon name="plus" /></Link>
       </aside>
 
